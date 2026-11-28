@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "a-arxiv-gas-batch",
+      "task": "A",
+      "title": "arXiv: gas sensor drift calibration transfer",
+      "kind": "arxiv",
+      "urls": [
+        "http://arxiv.org/abs/2406.17488v2",
+        "http://arxiv.org/abs/2506.04539v1",
+        "http://arxiv.org/abs/2510.04940v1"
+      ],
+      "fetched_at": "2026-11-25T22:54:21",
+      "bytes": 3768,
+      "chars": 3756,
+      "sha256": "sha256:c3fe00a94bf8f912be30300ca31dbdb064703641507525ec8b45dc18cb58e27d"
+    },
+    {
+      "id": "a-arxiv-sensor-drift",
+      "task": "A",
+      "title": "arXiv: sensor drift compensation",
+      "kind": "arxiv",
+      "urls": [
+        "http://arxiv.org/abs/2507.17071v1",
+        "http://arxiv.org/abs/2608.24288v1",
+        "http://arxiv.org/abs/2407.04714v1",
+        "http://arxiv.org/abs/2502.19180v1"
+      ],
+      "fetched_at": "2026-11-25T22:54:19",
+      "bytes": 6094,
+      "chars": 6078,
+      "sha256": "sha256:32506ce145ec4034a37df8d5da07fbb342d6c1c2b0cc7d9ffb29fc058a4e9cd1"
+    },
+    {
+      "id": "a-uci-gas-drift",
+      "task": "A",
+      "title": "UCI Gas Sensor Array Drift Detection Dataset",
+      "kind": "html",
+      "urls": [
+        "https://archive.ics.uci.edu/dataset/224/gas+sensor+array+drift+detection"
+      ],
+      "fetched_at": "2026-11-25T22:54:17",
+      "bytes": 9017,
+      "chars": 8775,
+      "sha256": "sha256:1bad7410cc500602038c8d6934f1aba8db8ae43f942bf62c426754e6a9a686e5"
+    },
+    {
+      "id": "b-arxiv-bearing-rul",
+      "task": "B",
+      "title": "arXiv: bearing remaining useful life prediction",
+      "kind": "arxiv",
+      "urls": [
+        "http://arxiv.org/abs/2501.07191v1",
+        "http://arxiv.org/abs/2311.16192v1",
+        "http://arxiv.org/abs/1812.03315v2",
+        "http://arxiv.org/abs/2109.12513v1",
+        "http://arxiv.org/abs/2204.05045v1"
+      ],
+      "fetched_at": "2026-11-25T22:54:27",
+      "bytes": 6227,
+      "chars": 6206,
+      "sha256": "sha256:8828525509fd1b92f7010662c1352085c1b01f20ed1e0681013778e9244e06cf"
+    },
+    {
+      "id": "b-xjtu-sy-bearing",
+      "task": "B",
+      "title": "XJTU-SY Rolling Element Bearing Accelerated Life Test Datasets",
+      "kind": "html",
+      "urls": [
+        "https://biaowang.tech/xjtu-sy-bearing-datasets/"
+      ],
+      "fetched_at": "2026-11-25T22:54:23",
+      "bytes": 3807,
+      "chars": 3757,
+      "sha256": "sha256:1435aac0ab975fae453d738ce4b94a39c8fd22997721610894ea946f0d83c20e"
+    },
+    {
+      "id": "c-arxiv-cmapss",
+      "task": "C",
+      "title": "arXiv: C-MAPSS turbofan RUL",
+      "kind": "arxiv",
+      "urls": [
+        "http://arxiv.org/abs/2610.04278v1",
+        "http://arxiv.org/abs/2611.28759v1",
+        "http://arxiv.org/abs/2609.35792v1",
+        "http://arxiv.org/abs/2406.15619v1",
+        "http://arxiv.org/abs/2610.01530v1"
+      ],
+      "fetched_at": "2026-11-25T22:54:38",
+      "bytes": 9095,
+      "chars": 9075,
+      "sha256": "sha256:91a6e8c51f7334b6c30499acb696f2d6a63ffb9fc0dfe5e57a3b055d224921a1"
+    },
+    {
+      "id": "c-cmapss-nasa",
+      "task": "C",
+      "title": "NASA PCoE Data Set Repository (C-MAPSS turbofan)",
+      "kind": "html",
+      "urls": [
+        "https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/"
+      ],
+      "fetched_at": "2026-11-25T20:44:32",
+      "bytes": 20154,
+      "chars": 20000,
+      "sha256": "sha256:fda5322fd28627cea59d3220aab15a26dfc5daf9880a48266b166859e09faaa7"
+    },
+    {
+      "id": "m-arxiv-batch-generalization",
+      "task": "method",
+      "title": "arXiv: batch size and generalization",
+      "kind": "arxiv",
+      "urls": [
+        "http://arxiv.org/abs/2002.11601v2",
+        "http://arxiv.org/abs/2210.12184v1",
+        "http://arxiv.org/abs/2205.08231v1",
+        "http://arxiv.org/abs/2006.08517v1"
+      ],
+      "fetched_at": "2026-11-25T22:54:43",
+      "bytes": 6187,
+      "chars": 6171,
+      "sha256": "sha256:91e959e918a480812f745403af1e02988a3706d34c0c33f30ab14bbe79282ff4"
+    },
+    {
+      "id": "m-arxiv-class-balanced-loss",
+      "task": "method",
+      "title": "arXiv: class-balanced loss / effective number of samples",
+      "kind": "arxiv",
+      "urls": [
+        "http://arxiv.org/abs/1901.05555v1",
+        "http://arxiv.org/abs/2006.01413v1"
+      ],
+      "fetched_at": "2026-11-26T15:51:10",
+      "bytes": 3238,
+      "chars": 3227,
+      "sha256": "sha256:4a5708d4ddbfe56b0c66e65febb5c52641d45c5a5209d789adec75d38330941c"
+    },
+    {
+      "id": "m-arxiv-concept-drift-survey",
+      "task": "method",
+      "title": "arXiv: concept drift adaptation survey",
+      "kind": "arxiv",
+      "urls": [
+        "http://arxiv.org/abs/2310.15826v1",
+        "http://arxiv.org/abs/2004.05785v1",
+        "http://arxiv.org/abs/2112.02000v1"
+      ],
+      "fetched_at": "2026-11-26T15:51:14",
+      "bytes": 4176,
+      "chars": 4164,
+      "sha256": "sha256:d637a7bc919061a4aec9a6668e558f4580d6dc3265e25b28eb39e4f92ac07ad2"
+    },
+    {
+      "id": "m-arxiv-drift-adaptation",
+      "task": "method",
+      "title": "arXiv: concept drift adaptation for learned models",
+      "kind": "arxiv",
+      "urls": [
+        "http://arxiv.org/abs/2104.10529v1",
+        "http://arxiv.org/abs/2109.05013v1",
+        "http://arxiv.org/abs/1707.07821v6",
+        "http://arxiv.org/abs/2404.02572v2"
+      ],
+      "fetched_at": "2026-11-25T22:54:42",
+      "bytes": 4779,
+      "chars": 4763,
+      "sha256": "sha256:e38df2ce68553f098f20546446d9275f8ec9d6af4a331e0b0d2305f037f3c98e"
+    },
+    {
+      "id": "m-arxiv-ewc",
+      "task": "method",
+      "title": "arXiv: elastic weight consolidation / catastrophic forgetting",
+      "kind": "arxiv",
+      "urls": [
+        "http://arxiv.org/abs/2004.14366v2",
+        "http://arxiv.org/abs/2505.20216v1",
+        "http://arxiv.org/abs/2105.04093v1"
+      ],
+      "fetched_at": "2026-11-26T15:51:17",
+      "bytes": 2515,
+      "chars": 2503,
+      "sha256": "sha256:6016a88af406aa45b0820670d4a4df7e68ade100febecc13b0d217fa5a106a5a"
+    },
+    {
+      "id": "m-arxiv-finetune-stability",
+      "task": "method",
+      "title": "arXiv: fine-tuning stability and catastrophic forgetting",
+      "kind": "arxiv",
+      "urls": [
+        "http://arxiv.org/abs/2402.12220v3",
+        "http://arxiv.org/abs/2207.08180v1",
+        "http://arxiv.org/abs/2509.23893v1",
+        "http://arxiv.org/abs/2408.14572v1"
+      ],
+      "fetched_at": "2026-11-25T22:54:40",
+      "bytes": 5054,
+      "chars": 5038,
+      "sha256": "sha256:e3dddba3f7e49a238ac24bcfd446b42ef8c9b879919ca8d893fe5b02e21cf6ba"
+    },
+    {
+      "id": "m-arxiv-focal-loss",
+      "task": "method",
+      "title": "arXiv: focal loss for class imbalance",
+      "kind": "arxiv",
+      "urls": [
+        "http://arxiv.org/abs/2001.03329v1",
+        "http://arxiv.org/abs/2504.19913v1",
+        "http://arxiv.org/abs/1708.02002v2"
+      ],
+      "fetched_at": "2026-11-26T15:51:12",
+      "bytes": 4219,
+      "chars": 4207,
+      "sha256": "sha256:83298582d06c7bbe642ea77d939016890767721c9469f1da7aa8589d5fe05716"
+    },
+    {
+      "id": "m-arxiv-wide-resnet",
+      "task": "method",
+      "title": "arXiv: wide residual networks (capacity vs width)",
+      "kind": "arxiv",
+      "urls": [
+        "http://arxiv.org/abs/1605.07146v4",
+        "http://arxiv.org/abs/2011.11675v2",
+        "http://arxiv.org/abs/2305.18506v1"
+      ],
+      "fetched_at": "2026-11-26T15:51:19",
+      "bytes": 3673,
+      "chars": 3661,
+      "sha256": "sha256:0f091d0e079643051a5b86eea40f199db948f27f0a24b0be53d2e66121370f3d"
+    },
+    {
+      "id": "m-github-class-balanced-loss",
+      "task": "method",
+      "title": "GitHub: richardaecn/class-balanced-loss (官方实现 README)",
+      "kind": "html",
+      "urls": [
+        "https://raw.githubusercontent.com/richardaecn/class-balanced-loss/master/README.md"
+      ],
+      "fetched_at": "2026-11-26T15:51:21",
+      "bytes": 4906,
+      "chars": 4906,
+      "sha256": "sha256:b7c2ff43d27c0c948eb37f30b7f93fd6c1fd23684c4ba40fc49d11503716550e"
+    },
+    {
+      "id": "m-textbook-dl-optimization",
+      "task": "method",
+      "title": "教科书 Deep Learning (Goodfellow et al.) 第 8 章 优化",
+      "kind": "html",
+      "urls": [
+        "https://www.deeplearningbook.org/contents/optimization.html"
+      ],
+      "fetched_at": "2026-11-26T15:53:08",
+      "bytes": 20162,
+      "chars": 20000,
+      "sha256": "sha256:45c60a4764e326548d127c1a98f7fb0726f9df5f71a6a9a1612210506be3982a"
+    }
+  ]
+}

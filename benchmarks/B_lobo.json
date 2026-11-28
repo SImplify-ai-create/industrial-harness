@@ -1,0 +1,65 @@
+{
+  "source": {
+    "train_sha256": "sha256:71b2663fffd3d7ef6dca8a7b3feb31c3feb96c57f385335d03041a5fa431054a",
+    "validation_sha256": "sha256:23673a66bc22a166bf2f47b18f9c9d594f7e66a9aad88ddbccbcaea2310d9eb3"
+  },
+  "name": "B_lobo",
+  "rule": "train+validation 共 12 个轴承，留一轴承：其余轴承训练、留出轴承算 RMSE；汇总逐轴承均值、最差、末段 K 行",
+  "tail_k": [
+    50,
+    100,
+    150
+  ],
+  "groups": {
+    "Bearing1_1": {
+      "rows": 123,
+      "ids_sha256": "63d3a9670f9ee7e8a374120f594eb7b9dffd1dba4c760eb5350372b6ddb1b4a1"
+    },
+    "Bearing1_2": {
+      "rows": 161,
+      "ids_sha256": "7ab234684d36dcf273e6f6ff10f92100d4311bc7bf993544b01b654c7d05b201"
+    },
+    "Bearing1_3": {
+      "rows": 158,
+      "ids_sha256": "5b338813499d2ae4ac2632d519992a93821ed36fab54756cb855f33ed19a8278"
+    },
+    "Bearing1_4": {
+      "rows": 122,
+      "ids_sha256": "bfa555798cc70fd24e5464678431d980943dd4ef1a62dfd292428810441333d1"
+    },
+    "Bearing2_1": {
+      "rows": 491,
+      "ids_sha256": "4464a5f2573c9e8d3870372f0baa61b97ccb87a8cbb21c2455d2cbbd6b494814"
+    },
+    "Bearing2_2": {
+      "rows": 161,
+      "ids_sha256": "132397afd871799743f9d9ca5217aff3feba35bcbf62d35bcae653df6036c2ff"
+    },
+    "Bearing2_3": {
+      "rows": 533,
+      "ids_sha256": "10e40409814be2af3127a003e7b663476341a3b164a8af1c25b4dc472e78f6c6"
+    },
+    "Bearing2_4": {
+      "rows": 42,
+      "ids_sha256": "5a5624ad8ffbdd8df985d960fd34aceb313f868e1527ee502fb9b3e0ea105358"
+    },
+    "Bearing3_1": {
+      "rows": 2538,
+      "ids_sha256": "59dbddf380d1fa39d37171ca5d0483c9164a4b9cc0ab04519a1dc0cd09aec942"
+    },
+    "Bearing3_2": {
+      "rows": 2496,
+      "ids_sha256": "99e9b1e0f31902216ebfc5df4a75b5db4a9d45588aafa2305e62dcbc46360e81"
+    },
+    "Bearing3_3": {
+      "rows": 371,
+      "ids_sha256": "1186ad6cd83b25deb2f153f56a266c8afea68d5540a91374ff47f0ad5b4b7a36"
+    },
+    "Bearing3_4": {
+      "rows": 1515,
+      "ids_sha256": "f4fdb98ab7d2e0bca3df11d72541c41884033003a3d2a409410f0286ef78e150"
+    }
+  },
+  "ids_sha256": "763e56c533cd2766dd831e49cffb27368c79b38a6371dc50193d1e3d829b7524",
+  "hidden_sha256": "8f17a3394c38031da02871640c46d375b13a4bddb4f636f33ea6105c912efc0f"
+}

@@ -1,0 +1,77 @@
+{
+  "format": "harness.prompt-sources.v1",
+  "note": "提示词/规则的专业依据登记表。每条 claim 必须能落到本地 corpus 的具体来源，并用 must_contain 关键词离线校验；used_in 指向已采纳的提示词版本时，还要求该版本在冻结基准上过门禁。",
+  "claims": [
+    {
+      "id": "c-class-balanced",
+      "claim": "类别不平衡时应按有效样本数（effective number of samples）重新加权，而不是简单按类别频次取倒数；重加权是比直接扩容更先行的动作。",
+      "rule": "crashed 类权重取 base_class_weights 的 3~12 倍；权重调整无效才考虑加宽。",
+      "corpus_source": "m-arxiv-class-balanced-loss",
+      "must_contain": [
+        "class-balanced loss",
+        "effective number of samples"
+      ],
+      "used_in": null
+    },
+    {
+      "id": "c-focal-loss",
+      "claim": "focal loss 通过降低易分样本的损失权重来缓解类别不平衡，等价于对难分类别做更大幅度的重加权。",
+      "rule": "reweight 时崩塌类权重要显著高于其他类，而不是全部类别同比放大。",
+      "corpus_source": "m-arxiv-focal-loss",
+      "must_contain": [
+        "focal loss"
+      ],
+      "used_in": null
+    },
+    {
+      "id": "c-concept-drift-taxonomy",
+      "claim": "概念漂移分突然/渐变/复发等类型；复发型漂移适合保留旧样本并按新分布重加权，而不是丢弃全部历史。",
+      "rule": "diagnosis 显示崩塌类样本大量流向同一类时按漂移处理：先重加权，必要时加宽。",
+      "corpus_source": "m-arxiv-concept-drift-survey",
+      "must_contain": [
+        "concept drift"
+      ],
+      "used_in": null
+    },
+    {
+      "id": "c-ewc",
+      "claim": "持续微调会带来灾难性遗忘，需要限制重要参数的改动幅度，因此一次只做一个动作、失败即回滚。",
+      "rule": "上一周期动作被回滚时降低动作幅度：优先 reweight，暂缓 widen。",
+      "corpus_source": "m-arxiv-ewc",
+      "must_contain": [
+        "catastrophic forgetting"
+      ],
+      "used_in": "v2-g6"
+    },
+    {
+      "id": "c-wide-capacity",
+      "claim": "在数据量与正则匹配的前提下，增加网络宽度可以提升表示容量；容量不足时仅调损失权重无法分离边界。",
+      "rule": "崩塌类误判高度集中在单一去向且 hidden<128 时，widen_and_reweight 优先。",
+      "corpus_source": "m-arxiv-wide-resnet",
+      "must_contain": [
+        "wide residual"
+      ],
+      "used_in": "v2-g6"
+    },
+    {
+      "id": "c-early-stopping",
+      "claim": "模型选择应依据验证集并配合早停，避免用末轮参数覆盖已验证的最优点。",
+      "rule": "训练端已采用轮内最佳选择；提示词侧不应鼓励无限续训。",
+      "corpus_source": "m-textbook-dl-optimization",
+      "must_contain": [
+        "early stopping"
+      ],
+      "used_in": "v2-g6"
+    },
+    {
+      "id": "c-cb-implementation",
+      "claim": "官方实现以每类有效样本数计算 class-balanced 权重，可直接复算，不需要额外超参搜索。",
+      "rule": "类权重可由 base_class_weights × crash_boost 直接给出，避免让模型自由发挥数量级。",
+      "corpus_source": "m-github-class-balanced-loss",
+      "must_contain": [
+        "class-balanced"
+      ],
+      "used_in": null
+    }
+  ]
+}

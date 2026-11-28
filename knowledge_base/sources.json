@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "note": "构建期采集清单。比赛镜像内只读 corpus/，不会联网。",
+  "sources": [
+    {
+      "id": "a-uci-gas-drift",
+      "kind": "html",
+      "task": "A",
+      "title": "UCI Gas Sensor Array Drift Detection Dataset",
+      "url": "https://archive.ics.uci.edu/dataset/224/gas+sensor+array+drift+detection",
+      "min_line_chars": 24,
+      "max_chars": 20000
+    },
+    {
+      "id": "a-arxiv-sensor-drift",
+      "kind": "arxiv",
+      "task": "A",
+      "title": "arXiv: sensor drift compensation",
+      "query": "all:\"sensor drift compensation\"",
+      "max_results": 5
+    },
+    {
+      "id": "a-arxiv-gas-batch",
+      "kind": "arxiv",
+      "task": "A",
+      "title": "arXiv: gas sensor drift calibration transfer",
+      "query": "all:\"gas sensor\" AND all:drift AND all:calibration",
+      "max_results": 5
+    },
+    {
+      "id": "b-xjtu-sy-bearing",
+      "kind": "html",
+      "task": "B",
+      "title": "XJTU-SY Rolling Element Bearing Accelerated Life Test Datasets",
+      "url": "https://biaowang.tech/xjtu-sy-bearing-datasets/",
+      "min_line_chars": 24,
+      "max_chars": 20000
+    },
+    {
+      "id": "b-arxiv-bearing-rul",
+      "kind": "arxiv",
+      "task": "B",
+      "title": "arXiv: bearing remaining useful life prediction",
+      "query": "all:\"remaining useful life\" AND all:bearing",
+      "max_results": 5
+    },
+    {
+      "id": "c-cmapss-nasa",
+      "kind": "html",
+      "task": "C",
+      "title": "NASA PCoE Data Set Repository (C-MAPSS turbofan)",
+      "url": "https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/",
+      "min_line_chars": 24,
+      "max_chars": 20000
+    },
+    {
+      "id": "c-arxiv-cmapss",
+      "kind": "arxiv",
+      "task": "C",
+      "title": "arXiv: C-MAPSS turbofan RUL",
+      "query": "all:\"C-MAPSS\"",
+      "max_results": 5
+    },
+    {
+      "id": "m-arxiv-finetune-stability",
+      "kind": "arxiv",
+      "task": "method",
+      "title": "arXiv: fine-tuning stability and catastrophic forgetting",
+      "query": "all:\"catastrophic forgetting\" AND all:\"fine-tuning\"",
+      "max_results": 4
+    },
+    {
+      "id": "m-arxiv-drift-adaptation",
+      "kind": "arxiv",
+      "task": "method",
+      "title": "arXiv: concept drift adaptation for learned models",
+      "query": "all:\"concept drift\" AND all:adaptation",
+      "max_results": 4
+    },
+    {
+      "id": "m-arxiv-batch-generalization",
+      "kind": "arxiv",
+      "task": "method",
+      "title": "arXiv: batch size and generalization",
+      "query": "all:\"batch size\" AND all:generalization",
+      "max_results": 4
+    },
+    {
+      "id": "m-arxiv-class-balanced-loss",
+      "kind": "arxiv",
+      "task": "method",
+      "title": "arXiv: class-balanced loss / effective number of samples",
+      "query": "all:\"class-balanced loss\" AND all:\"effective number of samples\"",
+      "max_results": 3
+    },
+    {
+      "id": "m-arxiv-focal-loss",
+      "kind": "arxiv",
+      "task": "method",
+      "title": "arXiv: focal loss for class imbalance",
+      "query": "all:\"focal loss\" AND all:\"class imbalance\"",
+      "max_results": 3
+    },
+    {
+      "id": "m-arxiv-concept-drift-survey",
+      "kind": "arxiv",
+      "task": "method",
+      "title": "arXiv: concept drift adaptation survey",
+      "query": "all:\"concept drift\" AND all:survey",
+      "max_results": 3
+    },
+    {
+      "id": "m-arxiv-ewc",
+      "kind": "arxiv",
+      "task": "method",
+      "title": "arXiv: elastic weight consolidation / catastrophic forgetting",
+      "query": "all:\"catastrophic forgetting\" AND all:\"elastic weight consolidation\"",
+      "max_results": 3
+    },
+    {
+      "id": "m-arxiv-wide-resnet",
+      "kind": "arxiv",
+      "task": "method",
+      "title": "arXiv: wide residual networks (capacity vs width)",
+      "query": "all:\"wide residual networks\"",
+      "max_results": 3
+    },
+    {
+      "id": "m-github-class-balanced-loss",
+      "kind": "html",
+      "task": "method",
+      "title": "GitHub: richardaecn/class-balanced-loss (官方实现 README)",
+      "url": "https://raw.githubusercontent.com/richardaecn/class-balanced-loss/master/README.md",
+      "min_line_chars": 12,
+      "max_chars": 12000
+    },
+    {
+      "id": "m-textbook-dl-optimization",
+      "kind": "html",
+      "task": "method",
+      "title": "教科书 Deep Learning (Goodfellow et al.) 第 8 章 优化",
+      "url": "https://www.deeplearningbook.org/contents/optimization.html",
+      "min_line_chars": 24,
+      "max_chars": 20000
+    }
+  ]
+}

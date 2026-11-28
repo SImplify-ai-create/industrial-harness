@@ -1,0 +1,294 @@
+Optimization for Training Deep
+Deep learning algorithms involve optimization in many contexts. For example,
+performing inference in models such as PCA involves solving an optimization
+problem. We often use analytical optimization to write proofs or design algorithms.
+Of all the many optimization problems involved in deep learning, the most diﬃcult
+is neural network training. It is quite common to invest days to months of time on
+hundreds of machines to solve even a single instance of the neural network training
+problem. Because this problem is so important and so expensive, a specialized
+set of optimization techniques have been developed for solving it. This chapter
+presents these optimization techniques for neural network training.
+If you are unfamiliar with the basic principles of gradient-based optimization,
+we suggest reviewing chapter 4. That chapter includes a brief overview of numerical
+optimization in general.
+This chapter focuses on one particular case of optimization: ﬁnding the param-
+of a neural network that signiﬁcantly reduce a cost function
+typically includes a performance measure evaluated on the entire training set as
+well as additional regularization terms.
+We begin with a description of how optimization used as a training algorithm
+for a machine learning task diﬀers from pure optimization. Next, we present several
+of the concrete challenges that make optimization of neural networks diﬃcult. We
+then deﬁne several practical algorithms, including both optimization algorithms
+themselves and strategies for initializing the parameters. More advanced algorithms
+adapt their learning rates during training or leverage information contained in
+CHAPTER 8. OPTIMIZATION FOR TRAINING DEEP MODELS
+the second derivatives of the cost function. Finally, we conclude with a review of
+several optimization strategies that are formed by combining simple optimization
+algorithms into higher-level procedures.
+8.1 How Learning Diﬀers from Pure Optimization
+Optimization algorithms used for training of deep models diﬀer from traditional
+optimization algorithms in several ways. Machine learning usually acts indirectly.
+In most machine learning scenarios, we care about some performance measure
+, that is deﬁned with respect to the test set and may also be intractable. We
+only indirectly. We reduce a diﬀerent cost function
+the hope that doing so will improve
+. This is in contrast to pure optimization,
+is a goal in and of itself. Optimization algorithms for training
+deep models also typically include some specialization on the speciﬁc structure of
+machine learning objective functions.
+Typically, the cost function can be written as an average over the training set,
+is the per-example loss function,
+) is the predicted output when the
+is the empirical distribution. In the supervised learning case,
+is the target output. Throughout this chapter, we develop the unregularized
+supervised case, where the arguments to
+. It is trivial to extend
+this development, for example, to include
+as arguments, or to exclude
+arguments, to develop various forms of regularization or unsupervised learning.
+Equation 8.1 deﬁnes an objective function with respect to the training set. We
+would usually prefer to minimize the corresponding objective function where the
+expectation is taken across the data-generating distribution p
+over the ﬁnite training set:
+8.1.1 Empirical Risk Minimization
+The goal of a machine learning algorithm is to reduce the expected generalization
+error given by equation 8.2. This quantity is known as the
+here that the expectation is taken over the true underlying distribution
+knew the true distribution
+), risk minimization would be an optimization
+CHAPTER 8. OPTIMIZATION FOR TRAINING DEEP MODELS
+task solvable by an optimization algorithm. When we do not know
+only have a training set of samples, however, we have a machine learning problem.
+The simplest way to convert a machine learning problem back into an op-
+timization problem is to minimize the expected loss on the training set. This
+means replacing the true distribution
+) with the empirical distribution
+deﬁned by the training set. We now minimize the empirical risk
+where m is the number of training examples.
+The training process based on minimizing this average training error is known
+empirical risk minimization
+. In this setting, machine learning is still very
+similar to straightforward optimization. Rather than optimizing the risk directly,
+we optimize the empirical risk and hope that the risk decreases signiﬁcantly as
+well. A variety of theoretical results establish conditions under which the true risk
+can be expected to decrease by various amounts.
+Nonetheless, empirical risk minimization is prone to overﬁtting. Models with
+high capacity can simply memorize the training set. In many cases, empirical
+risk minimization is not really feasible. The most eﬀective modern optimization
+algorithms are based on gradient descent, but many useful loss functions, such
+as 0-1 loss, have no useful derivatives (the derivative is either zero or undeﬁned
+everywhere). These two problems mean that, in the context of deep learning, we
+rarely use empirical risk minimization. Instead, we must use a slightly diﬀerent
+approach, in which the quantity that we actually optimize is even more diﬀerent
+from the quantity that we truly want to optimize.
+8.1.2 Surrogate Loss Functions and Early Stopping
+Sometimes, the loss function we actually care about (say, classiﬁcation error) is not
+one that can be optimized eﬃciently. For example, exactly minimizing expected 0-1
+loss is typically intractable (exponential in the input dimension), even for a linear
+classiﬁer (Marcotte and Savard, 1992). In such situations, one typically optimizes
+instead, which acts as a proxy but has advantages.
+For example, the negative log-likelihood of the correct class is typically used as a
+surrogate for the 0-1 loss. The negative log-likelihood allows the model to estimate
+the conditional probability of the classes, given the input, and if the model can
+do that well, then it can pick the classes that yield the least classiﬁcation error in
+CHAPTER 8. OPTIMIZATION FOR TRAINING DEEP MODELS
+In some cases, a surrogate loss function actually results in being able to learn
+more. For example, the test set 0-1 loss often continues to decrease for a long
+time after the training set 0-1 loss has reached zero, when training using the
+log-likelihood surrogate. This is because even when the expected 0-1 loss is zero,
+one can improve the robustness of the classiﬁer by further pushing the classes apart
+from each other, obtaining a more conﬁdent and reliable classiﬁer, thus extracting
+more information from the training data than would have been possible by simply
+minimizing the average 0-1 loss on the training set.
+A very important diﬀerence between optimization in general and optimization
+as we use it for training algorithms is that training algorithms do not usually halt
+at a local minimum. Instead, a machine learning algorithm usually minimizes
+a surrogate loss function but halts when a convergence criterion based on early
+stopping (section 7.8) is satisﬁed. Typically the early stopping criterion is based
+on the true underlying loss function, such as 0-1 loss measured on a validation set,
+and is designed to cause the algorithm to halt whenever overﬁtting begins to occur.
+Training often halts while the surrogate loss function still has large derivatives,
+which is very diﬀerent from the pure optimization setting, where an optimization
+algorithm is considered to have converged when the gradient becomes very small.
+8.1.3 Batch and Minibatch Algorithms
+One aspect of machine learning algorithms that separates them from general
+optimization algorithms is that the objective function usually decomposes as a sum
+over the training examples. Optimization algorithms for machine learning typically
+compute each update to the parameters based on an expected value of the cost
+function estimated using only a subset of the terms of the full cost function.
+For example, maximum likelihood estimation problems, when viewed in log
+space, decompose into a sum over each example:
+Maximizing this sum is equivalent to maximizing the expectation over the
+empirical distribution deﬁned by the training set:
+Most of the properties of the objective function
+used by most of our opti-
+mization algorithms are also expectations over the training set. For example, the
+CHAPTER 8. OPTIMIZATION FOR TRAINING DEEP MODELS
+most commonly used property is the gradient:
+Computing this expectation exactly is very expensive because it requires
+evaluating the model on every example in the entire dataset. In practice, we can
+compute these expectations by randomly sampling a small number of examples
+from the dataset, then taking the average over only those examples.
+Recall that the standard error of the mean (equation 5.46) estimated from
+is the true standard deviation of the value of
+the samples. The denominator of
+shows that there are less than linear returns
+to using more examples to estimate the gradient. Compare two hypothetical
+estimates of the gradient, one based on 100 examples and another based on 10,000
+examples. The latter requires 100 times more computation than the former but
+reduces the standard error of the mean only by a factor of 10. Most optimization
+algorithms converge much faster (in terms of total computation, not in terms of
+number of updates) if they are allowed to rapidly compute approximate estimates
+of the gradient rather than slowly computing the exact gradient.
+Another consideration motivating statistical estimation of the gradient from a
+small number of samples is redundancy in the training set. In the worst case, all
+samples in the training set could be identical copies of each other. A sampling-
+based estimate of the gradient could compute the correct gradient with a single
+times less computation than the naive approach. In practice, we
+are unlikely to encounter this worst-case situation, but we may ﬁnd large numbers
+of examples that all make very similar contributions to the gradient.
+Optimization algorithms that use the entire training set are called
+deterministic gradient methods, because they process all the training examples
+simultaneously in a large batch. This terminology can be somewhat confusing
+because the word “batch” is also often used to describe the minibatch used by
+minibatch stochastic gradient descent. Typically the term “batch gradient descent”
+implies the use of the full training set, while the use of the term “batch” to describe
+a group of examples does not. For example, it is common to use the term “batch
+size” to describe the size of a minibatch.
+Optimization algorithms that use only a single example at a time are sometimes
+methods. The term “online” is usually
+reserved for when the examples are drawn from a stream of continually created
+examples rather than from a ﬁxed-size training set over which several passes are
+Most algorithms used for deep learning fall somewhere in between, using more
+CHAPTER 8. OPTIMIZATION FOR TRAINING DEEP MODELS
+than one but fewer than all the training examples. These were traditionally called
+methods, and it is now common to call
+them simply stochastic methods.
+The canonical example of a stochastic method is stochastic gradient descent,
+presented in detail in section 8.3.1.
+Minibatch sizes are generally driven by the following factors:
+Larger batches provide a more accurate estimate of the gradient, but with
+less than linear returns.
+Multicore architectures are usually underutilized by extremely small batches.
+This motivates using some absolute minimum batch size, below which there
+is no reduction in the time to process a minibatch.
+If all examples in the batch are to be processed in parallel (as is typically
+the case), then the amount of memory scales with the batch size. For many
+hardware setups this is the limiting factor in batch size.
+Some kinds of hardware achieve better runtime with speciﬁc sizes of arrays.
+Especially when using GPUs, it is common for power of 2 batch sizes to oﬀer
+better runtime. Typical power of 2 batch sizes range from 32 to 256, with 16
+sometimes being attempted for large models.
+Small batches can oﬀer a regularizing eﬀect (Wilson and Martinez, 2003),
+perhaps due to the noise they add to the learning process. Generalization
+error is often best for a batch size of 1. Training with such a small batch
+size might require a small learning rate to maintain stability because of the
+high variance in the estimate of the gradient. The total runtime can be very
+high as a result of the need to make more steps, both because of the reduced
+learning rate and because it takes more steps to observe the entire training
+Diﬀerent kinds of algorithms use diﬀerent kinds of information from the mini-
+batch in various ways. Some algorithms are more sensitive to sampling error than
+others, either because they use information that is diﬃcult to estimate accurately
+with few samples, or because they use information in ways that amplify sampling
+errors more. Methods that compute updates based only on the gradient
+usually relatively robust and can handle smaller batch sizes, like 100. Second-order
+methods, which also use the Hessian matrix
+and compute updates such as
+, typically require much larger batch sizes, like 10,000. These large batch
+sizes are required to minimize ﬂuctuations in the estimates of
+CHAPTER 8. OPTIMIZATION FOR TRAINING DEEP MODELS
+is estimated perfectly but has a poor condition number. Multiplication
+or its inverse ampliﬁes pre-existing errors, in this case, estimation errors in
+. Very small changes in the estimate of
+can thus cause large changes in the
+is estimated perfectly. Of course,
+approximately, so the update
+will contain even more error than we would
+predict from applying a poorly conditioned operation to the estimate of g.
+It is also crucial that the minibatches be selected randomly. Computing an
+unbiased estimate of the expected gradient from a set of samples requires that those
+samples be independent. We also wish for two subsequent gradient estimates to be
+independent from each other, so two subsequent minibatches of examples should
+also be independent from each other. Many datasets are most naturally arranged
+in a way where successive examples are highly correlated. For example, we might
+have a dataset of medical data with a long list of blood sample test results. This
+list might be arranged so that ﬁrst we have ﬁve blood samples taken at diﬀerent
+times from the ﬁrst patient, then we have three blood samples taken from the
+second patient, then the blood samples from the third patient, and so on. If we
+were to draw examples in order from this list, then each of our minibatches would
+be extremely biased, because it would represent primarily one patient out of the
+many patients in the dataset. In cases such as these, where the order of the dataset
+holds some signiﬁcance, it is necessary to shuﬄe the examples before selecting
+minibatches. For very large datasets, for example, datasets containing billions of
+examples in a data center, it can be impractical to sample examples truly uniformly
+at random every time we want to construct a minibatch. Fortunately, in practice
+it is usually suﬃcient to shuﬄe the order of the dataset once and then store it in
+shuﬄed fashion. This will impose a ﬁxed set of possible minibatches of consecutive
+examples that all models trained thereafter will use, and each individual model
+will be forced to reuse this ordering every time it passes through the training data.
+This deviation from true random selection does not seem to have a signiﬁcant
+detrimental eﬀect. Failing to ever shuﬄe the examples in any way can seriously
+reduce the eﬀectiveness of the algorithm.
+Many optimization problems in machine learning decompose over examples
+well enough that we can compute entire separate updates over diﬀerent examples
+in parallel. In other words, we can compute the update that minimizes
+one minibatch of examples
+at the same time that we compute the update for
+several other minibatches. Such asynchronous parallel distributed approaches are
+discussed further in section 12.1.3.
+An interesting motivation for minibatch stochastic gradient descent is that it
+follows the gradient of the true generalization error (equation 8.2) as long as no
+CHAPTER 8. OPTIMIZATION FOR TRAINING DEEP MODELS
+examples are repeated. Most implementations of minibatch stochastic gradient
+descent shuﬄe the dataset once and then pass through it multiple times. On the
+ﬁrst pass, each minibatch is used to compute an unbiased estimate of the true
+generalization error. On the second pass, the estimate becomes biased because it
+is formed by resampling values that have already been used, rather than obtaining
+new fair samples from the data-generating distribution.
+The fact that stochastic gradient descent minimizes generalization error is
+easiest to see in online learning, where examples or minibatches are drawn from a
+of data. In other words, instead of receiving a ﬁxed-size training set, the
+learner is similar to a living being who sees a new example at each instant, with
+) coming from the data-generating distribution
+this scenario, examples are never repeated; every experience is a fair sample from
+The equivalence is easiest to derive when both
+case, the generalization error (equation 8.2) can be written as a sum
+(x, y)L(f(x; θ), y), (8.7)
+We have already seen the same fact demonstrated for the log-likelihood in equa-
+tion 8.5 and equation 8.6; we observe now that this holds for other functions
+besides the likelihood. A similar result can be derived when
+under mild assumptions regarding p
+Hence, we can obtain an unbiased estimator of the exact gradient of the
+generalization error by sampling a minibatch of examples
+from the data-generating distribution
+the gradient of the loss with respect to the parameters for that minibatch:
+Updating θ in the direction of
+g performs SGD on the generalization error.
+Of course, this interpretation applies only when examples are not reused.
+Nonetheless, it is usually best to make several passes through the training set,
+unless the training set is extremely large. When multiple such epochs are used,
+CHAPTER 8. OPTIMIZATION FOR TRAINING DEEP MODELS
+only the ﬁrst epoch follows the unbiased gradient of the generalization error, but
+of course, the additional epochs usually provide enough beneﬁt due to decreased
+training error to oﬀset the harm they cause by increasing the gap between training
+With some datasets growing rapidly in size, faster than computing power, it
+is becoming more common for machine learning applications to use each training
+example only once or even to make an incomplete pass through the training
+set. When using an extremely large training set, overﬁtting is not an issue, so
+underﬁtting and computational eﬃciency become the predominant concerns. See
+also Bottou and Bousquet (2008) for a discussion of the eﬀect of computational
+bottlenecks on generalization error, as the number of training examples grows.
+8.2 Challenges in Neural Network Optimization
+Optimization in general is an extremely diﬃcult task. Traditionally, machine
+learning has avoided the diﬃculty of general optimization by carefully designing
+the objective function and constraints to ensure that the optimization problem is
+convex. When training neural networks, we must confront the general nonconvex
+case. Even convex optimization is not without its complications. In this section,
+we summarize several of the most prominent challenges involved in optimization
+for training deep models.
+Some challenges arise even when optimizing convex functions. Of these, the most
+prominent is ill-conditioning of the Hessian matrix
+. This is a very general
+problem in most numerical optimization, convex or otherwise, and is described in
+more detail in section 4.3.1.
+The ill-conditioning problem is generally believed to be 

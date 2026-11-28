@@ -1,0 +1,9 @@
+# 比赛镜像最小依赖：离线评测只需要官方协议 + CPU 基线
+# 自进化闭环的第三方库（optuna/mlflow/evidently/...）都是惰性导入，镜像里不装也能跑主链路。
+# contest-harness 由 Dockerfile 从仓库自带的官方 tarball 安装（不在 PyPI 上），这里不再列出版本。
+numpy>=1.26
+pandas>=2.2
+scikit-learn>=1.4
+scipy>=1.11
+PyYAML>=6.0
+joblib>=1.3

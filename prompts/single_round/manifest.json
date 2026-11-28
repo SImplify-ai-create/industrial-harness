@@ -1,0 +1,18 @@
+{
+  "format": "harness.prompt-registry.v1",
+  "channel": "single_round",
+  "active": "v1",
+  "contract": "策略正文由注册表提供；JSON 字段、参数白名单、action/hidden 语义由 single_round_agent.py 固定并校验。",
+  "versions": {
+    "v1": {
+      "file": "v1.md",
+      "sha256": "sha256:f182a939e4c9d36bd41ea56812b061ef18edf0fe221882831ed5164666c97ded",
+      "parent": null,
+      "created_at": "2026-11-27T00:00:00+00:00",
+      "changelog": "从 single_round_agent.py 的固定 SYSTEM_PROMPT 迁出策略正文，建立单轮 Agent 决策通道；输出契约仍由代码固定，行为保持等价。",
+      "metrics": {},
+      "chars": 233,
+      "token_estimate": 77
+    }
+  }
+}

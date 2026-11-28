@@ -1,0 +1,80 @@
+{
+  "format": "harness.decision-bench.v1",
+  "source": {
+    "paths": [
+      "D:\\信我全队\\20261125-harnessv2\\20261125-qwen训练\\cpu-a-guide-20261110-v1\\decision-data\\records.jsonl",
+      "D:\\信我全队\\harness\\benchmarks\\decision\\counterfactual.jsonl"
+    ],
+    "records": 311,
+    "sha256": "sha256:f1725d8eeefe85a1f4bde9fb0bae360f9f96218ec1161557d2be0ebdd3ed9636"
+  },
+  "sources": [
+    {
+      "path": "D:\\信我全队\\20261125-harnessv2\\20261125-qwen训练\\cpu-a-guide-20261110-v1\\decision-data\\records.jsonl",
+      "sha256": "sha256:33422a9493bd329ce98b994e2fa160e86aadea354df62392495efb19d214cd8e",
+      "records": 8
+    },
+    {
+      "path": "D:\\信我全队\\harness\\benchmarks\\decision\\counterfactual.jsonl",
+      "sha256": "sha256:4ef96964afbb1fac11d9baf297f43cb709de1cd24a67f1ee5047895f4e99f3af",
+      "records": 354
+    }
+  ],
+  "bench_sha256": "sha256:820d4cd9820e6e7cdc90b0571ff7d46819d687f3b28937ac83a5509de6b632dc",
+  "counts": {
+    "records": 311,
+    "dev": 254,
+    "test": 57,
+    "observation_groups": 111,
+    "gold_defined": 221,
+    "test_gold": {
+      "reweight": 6,
+      "continue": 24,
+      "widen_and_reweight": 9
+    },
+    "by_source": {
+      "counterfactual": 303,
+      "fallback_rule": 2,
+      "decision_file": 2,
+      "manual-experiment": 4
+    }
+  },
+  "label_quality": {
+    "contrast_without_positive": 85,
+    "contrast_best_positive": 221,
+    "single_action": 5
+  },
+  "split_by": "observation group (no observation spans dev and test)",
+  "test_groups": [
+    "b84a065a00768c8b",
+    "bfecf80f50a857d3",
+    "c59f47b77641a671",
+    "c6804801ef17fa75",
+    "cccf3a595cec99b0",
+    "d08d3be9ac033b33",
+    "d19e169195ea27fc",
+    "d289e77f3f2dc9dd",
+    "d471282a3f92956a",
+    "dd9e68ca786ae6fe",
+    "e13c825d3b752518",
+    "e2c9ceb2a731eb30",
+    "e40265af7041e01f",
+    "e89fcb44cd968fc2",
+    "e92f8f517832cc85",
+    "eafd9f8627328861",
+    "ed4d8cd5cff3df45",
+    "ee06306ae05acf25",
+    "f87ac7143e4f0a0f",
+    "f90f43a812a07c63",
+    "fd03325c69352bcd"
+  ],
+  "target_size": 90,
+  "min_test_records": 20,
+  "status": "ready",
+  "gate_g2": {
+    "requirement": "prompt vN 在 test 上 action accuracy 比 v1 高 ≥5pt、schema error=0、token/决策 ≤1.2×",
+    "status": "open",
+    "reason": "基准 311 条 / 111 个观测，test 57 条（要求 ≥20 且总量 ≥90），test gold={'reweight': 6, 'continue': 24, 'widen_and_reweight': 9}"
+  },
+  "created_at": "2026-11-26T10:36:43+00:00"
+}

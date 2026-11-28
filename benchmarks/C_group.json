@@ -1,0 +1,19 @@
+{
+  "source": {
+    "train_sha256": "sha256:fcfaeaf1e50a0cc01766dfba5fd34c7369f1fe14bf583111837e847865fac281",
+    "validation_sha256": "sha256:0cc747f9998c5d7ee1e4eac6aec0db9f5ed4d2de149a1b1cbe689cce6b6aaca7"
+  },
+  "name": "C_group",
+  "rule": "train 的 496 台发动机按名称排序后 5 折稳定分组（同一台发动机同一折）；分组 CV 只用于离线选配方，比赛内用公开验证（本身就是按发动机留出）",
+  "folds": {
+    "0": 23307,
+    "1": 21545,
+    "2": 22933,
+    "3": 22769,
+    "4": 22535
+  },
+  "unit_count": 496,
+  "units_sha256": "87f37f781d7c362cb22511cbfef281df1e55de74732d19a5800a4a760150cee2",
+  "ids_sha256": "a14e7537d2df25fd1ba98e3175af4bd56a7f488071f2f801e77d5a2d66c8bade",
+  "hidden_sha256": "6e38f2765e7ac3d536422e8b4410523fa4b628824c10db616e7dab8ed0051efb"
+}

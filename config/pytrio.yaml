@@ -1,0 +1,11 @@
+# 比赛模式覆盖：只允许调用 PyTRIO 官方千问。
+# 用法：py -m harness.cli --config config/pytrio.yaml <cmd>
+# Key 不写进文件，运行时由环境变量 PYTRIO_API_KEY 注入。
+llm:
+  mode: pytrio
+  pytrio_model: Qwen/Qwen3.8-27B
+  pytrio_base_url: ""
+  pytrio_api_key_env: PYTRIO_API_KEY
+  pytrio_seed: 42
+  temperature: 0.0
+  max_tokens: 768

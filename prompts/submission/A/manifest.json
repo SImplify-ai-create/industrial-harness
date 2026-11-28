@@ -1,0 +1,1179 @@
+{
+  "format": "harness.prompt-registry.v1",
+  "channel": "submission",
+  "line": "A",
+  "active": "v3",
+  "contract": "策略正文由注册表提供；plan/select 两段式的 JSON 字段、参数白名单和取舍语义由 contest_submission.py 固定并校验。",
+  "versions": {
+    "v1": {
+      "file": "v1.md",
+      "sha256": "sha256:c6726f59784452380495e9e70bee8d5fcc101b69815a6f3c6dff0d096f50e2bd",
+      "parent": null,
+      "created_at": "2026-11-27T05:34:20+00:00",
+      "changelog": "按数据线拆分：从合并版 prompts/submission 的 v3（sha256:c25e18aadc1bd0c7236b4cfe492cb9cb90e57482c856fb91b8df5ac4a0282833）原样搬入公共两段（两段式协议、取舍规则与参考信息）与 A 线专属段落，未改写内容；评测机给出 A/B/C 分类后，各线只读本目录的提示词。",
+      "metrics": {
+        "split_from": {
+          "registry": "prompts/submission（合并版，已移除）",
+          "version": "v3",
+          "sha256": "sha256:c25e18aadc1bd0c7236b4cfe492cb9cb90e57482c856fb91b8df5ac4a0282833",
+          "active_at_split": "v3"
+        },
+        "space_probe_public_validation": {
+          "source": [
+            "outputs/space_probe/probe.json",
+            "outputs/space_probe/lr_curves.json",
+            "outputs/space_probe/class_weights.json"
+          ],
+          "A_macro_f1_by_lr_and_epochs": {
+            "0.0005": {
+              "12": 0.6339855341043673,
+              "16": 0.6783129671152882,
+              "20": 0.7376798707990998,
+              "24": 0.758322058377464,
+              "28": 0.7815477596303273
+            },
+            "0.001": {
+              "12": 0.7559277144170474,
+              "16": 0.7972224074459003,
+              "20": 0.7923541653912408,
+              "24": 0.7751346286591443,
+              "28": 0.7673222332424395
+            },
+            "0.002": {
+              "12": 0.7914992304214413,
+              "16": 0.7007239741893434,
+              "20": 0.6742984638454365,
+              "24": 0.6673352666902718,
+              "28": 0.6699206767745652
+            },
+            "0.003": {
+              "12": 0.698050234817223,
+              "16": 0.6734016372493961,
+              "20": 0.6796637371501255,
+              "24": 0.6782334394480113,
+              "28": 0.6884058293480874
+            }
+          },
+          "A_class_weights_lr0.001_16epochs": {
+            "none": 0.7342,
+            "balanced": 0.7972,
+            "handwritten": 0.6973
+          },
+          "B_rmse": {
+            "baseline": 630.72,
+            "switch-l2": 672.89,
+            "group-balanced": 616.19
+          },
+          "C_rmse": {
+            "baseline": 48.5,
+            "switch-none": 52.12,
+            "switch-l2": 53.15,
+            "group-balanced": 48.94
+          },
+          "note": "各配置从官方起点检查点单次运行，只评公开验证集；未用隐藏代理集。"
+        },
+        "contract": "class_weight_factor discrete whitelist"
+      },
+      "chars": 880,
+      "token_estimate": 293,
+      "generation": 3,
+      "split_from": "合并版-v3",
+      "static_gate": {
+        "status": "unchecked",
+        "reason": "created_before_gate_g2",
+        "gate": "harness.prompt-gate.v2",
+        "checked_at": null,
+        "note": "从未经过 check_candidate 静态校验；不是检查通过"
+      }
+    },
+    "v2": {
+      "file": "v2.md",
+      "sha256": "sha256:faf0f79ea07ee8cf8746bf18193b6fde24fbb8245fa24a4d5b848ef78b89a616",
+      "parent": "v1",
+      "created_at": "2026-11-27T05:47:50+00:00",
+      "changelog": "真实 key 冒烟：v1 的 A 线句子被当成通用规则，首轮只排了 0.0005/0.001 的 4–8 轮短续训（0.618–0.667，均低于父模型 0.714）而整轮回滚。改为按首轮/后续分开写，并点明前 12 轮是低谷、越短越差。只改这一句，便于与 v1 在基准上单独对比。",
+      "origin": "manual",
+      "registered_by": "手工登记；不是 tools/evolve_submission.py 的输出（未经触发指纹、未过晋升门禁）",
+      "provenance_record": "state/prompt_evolution/submission_manual-register-A-v2.json",
+      "source": "真实 key 冒烟 outputs/smoke_plan_select_r1_1：v1 的 A 线段落被模型当成通用规则，首轮只排 0.0005/0.001 的 4–8 轮短续训（0.618/0.645/0.667/0.667，父模型 0.714），整轮回滚；改为按首轮/后续分开写后，outputs/smoke_split_prompts_r1 首轮按 0.001×16 轮拿到 0.7972 并采用 trial:1。",
+      "edit": {
+        "scope": "只改第 2 段（A 线段落），其余 3 段逐字不变；完整 diff 见 provenance_record 的 provenance.edit.diff",
+        "from_sha256": "sha256:c6726f59784452380495e9e70bee8d5fcc101b69815a6f3c6dff0d096f50e2bd",
+        "to_sha256": "sha256:faf0f79ea07ee8cf8746bf18193b6fde24fbb8245fa24a4d5b848ef78b89a616"
+      },
+      "claims_bound": [],
+      "claims_note": "未绑定语料 claim：改动依据是公开验证集曲线（outputs/space_probe/lr_curves.json）与冒烟结局实测，不是语料检索结论，因此 sources.json 的 used_in 仍为 null，也没有跑引证质检",
+      "metrics": {
+        "smoke_r1_with_v1": {
+          "A": {
+            "trials": [
+              0.618,
+              0.645,
+              0.667,
+              0.667
+            ],
+            "parent": 0.714,
+            "agent_select": "parent"
+          },
+          "source": "outputs/smoke_plan_select_r1_1"
+        }
+      },
+      "chars": 1044,
+      "token_estimate": 348,
+      "generation": 3,
+      "split_from": "合并版-v3",
+      "static_gate": {
+        "status": "unchecked",
+        "reason": "created_before_gate_g2",
+        "gate": "harness.prompt-gate.v2",
+        "checked_at": null,
+        "note": "从未经过 check_candidate 静态校验；不是检查通过"
+      }
+    },
+    "v3": {
+      "file": "v3.md",
+      "sha256": "sha256:826e6c46bcf0097eee959a2c60dd6471ab730b029efb2ac53adc7adbbfb27699",
+      "parent": "v2",
+      "created_at": "2026-11-27T06:03:20+00:00",
+      "changelog": "用户指示：target_cap 与分组均衡的决策只在 B 线，公共段第一段末尾那句只给 B 用。从 v2 原样去掉分句“；B 线再对比 target_cap 与分组均衡”，其余逐字不变。",
+      "metrics": {
+        "origin": "manual",
+        "requested_by": "用户指示",
+        "instruction": "target_cap 的决策仅 B，这个应该只给 B 用",
+        "basis": "contest_submission.ALLOWED 里 target_cap / group_balanced 只在 B 线白名单内；A、C 的 policy_space 没有这两个字段，照着排会被 _plan 直接拒绝",
+        "removed": "；B 线再对比 target_cap 与分组均衡",
+        "from_version": "v2",
+        "from_sha256": "sha256:faf0f79ea07ee8cf8746bf18193b6fde24fbb8245fa24a4d5b848ef78b89a616",
+        "changed_scope": "只有第 1 段去掉该分句；其余段落逐字不变",
+        "gate": {
+          "passed": null,
+          "note": "手工登记，未经进化门禁；未在基准上回放"
+        },
+        "submission_bench": {
+          "records": 5,
+          "best_rate": 0.6,
+          "utility_mean": 0.80565,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 13597,
+          "tokens_per_decision": 2719.4,
+          "llm_calls": 6,
+          "choices": {
+            "A:model-A-round-01-1": 3,
+            "A:model-A-round-05-1": 1,
+            "A:trial:1": 1
+          },
+          "evaluated_at": "2026-11-27T06:43:32+00:00"
+        }
+      },
+      "chars": 1020,
+      "token_estimate": 340,
+      "generation": 3,
+      "split_from": "合并版-v3",
+      "static_gate": {
+        "status": "unchecked",
+        "reason": "created_before_gate_g2",
+        "gate": "harness.prompt-gate.v2",
+        "checked_at": null,
+        "note": "从未经过 check_candidate 静态校验；不是检查通过"
+      }
+    },
+    "v4": {
+      "file": "v4.md",
+      "sha256": "sha256:6a802107f199a1f106669f94f14c934e8d41f04461897d4a92a843b73bcc1601",
+      "parent": "v3",
+      "created_at": "2026-11-27T06:44:14+00:00",
+      "changelog": "失败聚类 A/false_rollback（1 条，损失 0.8936）：L0 append_rule: false_rollback；依据 c-early-stopping,c-learning-rate,c-cmapss-rul；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v3",
+        "candidate": "v4",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.6,
+          "utility_mean": 0.80711,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 13805,
+          "tokens_per_decision": 2761.0,
+          "llm_calls": 6,
+          "choices": {
+            "A:model-A-round-01-1": 3,
+            "A:model-A-round-05-1": 1,
+            "A:trial:4": 1
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.6,
+          "utility_mean": 0.80565,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 13597,
+          "tokens_per_decision": 2719.4,
+          "llm_calls": 6,
+          "choices": {
+            "A:model-A-round-01-1": 3,
+            "A:model-A-round-05-1": 1,
+            "A:trial:1": 1
+          }
+        },
+        "gain_best_rate": 0.0,
+        "gain_utility": 0.00146,
+        "token_ratio": 1.015,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "dataset_key": "A",
+          "kind": "false_rollback",
+          "count": 1,
+          "lost": 0.89358,
+          "records": [
+            "sub-A-r06"
+          ]
+        },
+        "edit": "L0 append_rule: false_rollback",
+        "level": 0,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate",
+          "c-cmapss-rul"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization",
+          "c-arxiv-cmapss"
+        ]
+      },
+      "chars": 1117,
+      "token_estimate": 372,
+      "generation": 3,
+      "split_from": "合并版-v3"
+    },
+    "v4-g1": {
+      "file": "v4-g1.md",
+      "sha256": "sha256:252fc53878c167851ad10f8256e325ddf6d013915a5e6e4933b44992cc3aa021",
+      "parent": "v3",
+      "created_at": "2026-11-27T06:44:25+00:00",
+      "changelog": "失败聚类 A/batch_size_off（1 条，损失 0.0782）：L0 append_rule: batch_size_off；依据 c-early-stopping,c-learning-rate,c-batch-generalization；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v3",
+        "candidate": "v4-g1",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.6,
+          "utility_mean": 0.80565,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 13732,
+          "tokens_per_decision": 2746.4,
+          "llm_calls": 6,
+          "choices": {
+            "A:model-A-round-01-1": 3,
+            "A:model-A-round-05-1": 1,
+            "A:trial:1": 1
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.6,
+          "utility_mean": 0.80565,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 13597,
+          "tokens_per_decision": 2719.4,
+          "llm_calls": 6,
+          "choices": {
+            "A:model-A-round-01-1": 3,
+            "A:model-A-round-05-1": 1,
+            "A:trial:1": 1
+          }
+        },
+        "gain_best_rate": 0.0,
+        "gain_utility": 0.0,
+        "token_ratio": 1.01,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "dataset_key": "A",
+          "kind": "batch_size_off",
+          "count": 1,
+          "lost": 0.07818,
+          "records": [
+            "sub-A-r03"
+          ]
+        },
+        "edit": "L0 append_rule: batch_size_off",
+        "level": 0,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate",
+          "c-batch-generalization"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization",
+          "m-arxiv-batch-generalization"
+        ]
+      },
+      "chars": 1093,
+      "token_estimate": 364,
+      "generation": 3,
+      "split_from": "合并版-v3"
+    },
+    "v4-g2": {
+      "file": "v4-g2.md",
+      "sha256": "sha256:0becc8e490988bdf4b9b941b4e40f071bddea75e0184fc6ef5971af29fcdd3c3",
+      "parent": "v3",
+      "created_at": "2026-11-27T06:44:36+00:00",
+      "changelog": "失败聚类 A/class_weight_factor_off（1 条，损失 0.0782）：L0 append_rule: class_weight_factor_off；依据 c-early-stopping,c-learning-rate；采纳",
+      "metrics": {
+        "parent": "v3",
+        "candidate": "v4-g2",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.8,
+          "utility_mean": 0.98436,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 14217,
+          "tokens_per_decision": 2843.4,
+          "llm_calls": 6,
+          "choices": {
+            "A:model-A-round-01-1": 4,
+            "A:trial:1": 1
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.6,
+          "utility_mean": 0.80565,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 13597,
+          "tokens_per_decision": 2719.4,
+          "llm_calls": 6,
+          "choices": {
+            "A:model-A-round-01-1": 3,
+            "A:model-A-round-05-1": 1,
+            "A:trial:1": 1
+          }
+        },
+        "gain_best_rate": 0.2,
+        "gain_utility": 0.17871,
+        "token_ratio": 1.046,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "passed": true
+        },
+        "cluster": {
+          "dataset_key": "A",
+          "kind": "class_weight_factor_off",
+          "count": 1,
+          "lost": 0.07818,
+          "records": [
+            "sub-A-r03"
+          ]
+        },
+        "edit": "L0 append_rule: class_weight_factor_off",
+        "level": 0,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization"
+        ],
+        "recheck": {
+          "at": "2026-11-27T07:54:41+00:00",
+          "gate": "harness.prompt-gate.v2",
+          "passed": false,
+          "reasons": [
+            {
+              "rule": "min_flips",
+              "detail": "1 条 dev 记录翻转 < 3 条（只够候选池线索）"
+            },
+            {
+              "rule": "min_cluster_rows",
+              "detail": "失败聚类只有 1 条 < 2 条"
+            },
+            {
+              "rule": "missing_scope",
+              "detail": "含数字的结论必须写明作用域与依据（依据：文件#字段；适用：某线；范围：设置）",
+              "sentence": "类别权重判据：class_weight_factor 只能原样取 policy_space 列出的 12 组（单个类加倍或减半）"
+            },
+            {
+              "rule": "missing_scope",
+              "detail": "含数字的结论必须写明作用域与依据（依据：文件#字段；适用：某线；范围：设置）",
+              "sentence": "本地公开验证集实测（outputs/space_probe/class_weights.json）：均衡之上把乙醛放大到 6 倍，macro-F1 由 0.797 降到 0.697"
+            },
+            {
+              "rule": "universal_claim",
+              "detail": "全称断言 都 没有枚举覆盖证据，改写为条件式",
+              "sentence": "单类调整（乙醇减半 0.773、乙醇加倍 0.773）也都低于不调"
+            },
+            {
+              "rule": "missing_scope",
+              "detail": "含数字的结论必须写明作用域与依据（依据：文件#字段；适用：某线；范围：设置）",
+              "sentence": "单类调整（乙醇减半 0.773、乙醇加倍 0.773）也都低于不调"
+            },
+            {
+              "rule": "contradiction",
+              "topic": "class_weight_factor",
+              "detail": "与同文件已有结论冲突，必须替换原句而不是追加",
+              "sentence": "单类调整（乙醇减半 0.773、乙醇加倍 0.773）也都低于不调",
+              "existing": "在均衡之上把某一类再放大 2 倍，默认设置下六类全部变差，其他设置互有胜负"
+            }
+          ],
+          "rolled_back_to": "v3",
+          "rules": {
+            "version": "g2",
+            "min_flips": 3,
+            "min_cluster_rows": 2,
+            "verify_min_utility_drop": 0.02,
+            "kernel_markers": [
+              "<!-- KERNEL:BEGIN -->",
+              "<!-- KERNEL:END -->"
+            ],
+            "universal_words": [
+              "都",
+              "一律",
+              "从不",
+              "全部",
+              "所有",
+              "任何"
+            ],
+            "mixed_words": [
+              "互有胜负",
+              "没有稳定规律",
+              "不稳定",
+              "无稳定收益",
+              "时好时坏"
+            ],
+            "layers": [
+              "kernel",
+              "line_constraints",
+              "editable"
+            ],
+            "require_scope_for_numbers": true,
+            "kernel_locked": true,
+            "sha256": "sha256:28454d1e5cb58d4f"
+          }
+        },
+        "counter_evidence": [
+          {
+            "topic": "class_weight_factor",
+            "polarity": "better",
+            "source": "outputs/space_probe/class_weights.json#results.lr0.0005-e16.boost2-Ethanol.macro_f1",
+            "detail": "lr0.0005-e16 下 boost2-Ethanol=0.7586 高于均衡 0.6783（+0.0803）"
+          },
+          {
+            "topic": "class_weight_factor",
+            "polarity": "better",
+            "source": "outputs/space_probe/class_weights.json#results.lr0.001-e8.boost2-Ethanol.macro_f1",
+            "detail": "lr0.001-e8 下 boost2-Ethanol=0.7455 高于均衡 0.6672（+0.0783）"
+          },
+          {
+            "topic": "class_weight_factor",
+            "polarity": "better",
+            "source": "outputs/space_probe/class_weights.json#results.lr0.001-e8.boost4-Ethanol.macro_f1",
+            "detail": "lr0.001-e8 下 boost4-Ethanol=0.7309 高于均衡 0.6672（+0.0638）"
+          },
+          {
+            "topic": "class_weight_factor",
+            "polarity": "better",
+            "source": "outputs/space_probe/class_weights.json#results.lr0.0005-e16.boost4-Ethanol.macro_f1",
+            "detail": "lr0.0005-e16 下 boost4-Ethanol=0.7401 高于均衡 0.6783（+0.0618）"
+          },
+          {
+            "topic": "class_weight_factor",
+            "polarity": "better",
+            "source": "outputs/space_probe/class_weights.json#results.lr0.0005-e16.none.macro_f1",
+            "detail": "lr0.0005-e16 下 none=0.7085 高于均衡 0.6783（+0.0302）"
+          }
+        ],
+        "status": "rolled_back",
+        "rollback": {
+          "at": "2026-11-27T07:54:41+00:00",
+          "by": "prompt_gate recheck",
+          "gate": "harness.prompt-gate.v2",
+          "from_status": "adopted",
+          "to": "v3",
+          "reason": "按新门禁复验不通过：翻转 1 条 < 3、失败聚类 1 条 < 2，另有 7 处静态规则未过（min_flips、min_cluster_rows、missing_scope、universal_claim、contradiction）",
+          "rules_failed": [
+            "min_flips",
+            "min_cluster_rows",
+            "missing_scope",
+            "universal_claim",
+            "contradiction"
+          ],
+          "flips": 1,
+          "support": 1,
+          "report": "state/prompt_evolution/gate_recheck-A-v4-g2.json",
+          "ledger_ts": "2026-11-27T07:54:41+00:00",
+          "ledger_action": "submission_prompt_recheck_rollback",
+          "note": "补记于 2026-11-27：采纳与退回原本只有账本行与 recheck 字段，版本侧没有回退标记，链不完整"
+        },
+        "activation": {
+          "version": "v4-g2",
+          "source": "auto",
+          "approved_by": "gate",
+          "approval": "失败聚类 A/class_weight_factor_off（1 条，损失 0.0782）：L0 append_rule: class_weight_factor_off；依据 c-early-stopping,c-learning-rate；采纳",
+          "reason": "门禁通过自动晋升（当时的门禁口径：翻转/聚类未达现在的 ≥3/≥2 门槛）",
+          "at": "2026-11-27T06:44:36+00:00",
+          "frozen": false,
+          "backfilled": true,
+          "ledger_action": "submission_prompt_evolve",
+          "ledger_ts": "2026-11-27T06:44:36+00:00",
+          "note": "补记：当时注册表还没有 activation 字段，按账本行回填"
+        }
+      },
+      "chars": 1238,
+      "token_estimate": 412,
+      "generation": 3,
+      "split_from": "合并版-v3"
+    },
+    "v5": {
+      "file": "v5.md",
+      "sha256": "sha256:5b20e47afa8ec130141e671e2bc17e11fadd7f88c315c0b7708258edc0db8819",
+      "parent": "v4-g2",
+      "created_at": "2026-11-27T06:44:48+00:00",
+      "changelog": "失败聚类 A/batch_size_off（1 条，损失 0.0782）：L1 front_load_procedure: batch_size_off；依据 c-early-stopping,c-learning-rate,c-batch-generalization；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v4-g2",
+        "candidate": "v5",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.6,
+          "utility_mean": 0.80565,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 14377,
+          "tokens_per_decision": 2875.4,
+          "llm_calls": 6,
+          "choices": {
+            "A:model-A-round-01-1": 3,
+            "A:model-A-round-05-1": 1,
+            "A:trial:1": 1
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.8,
+          "utility_mean": 0.98436,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 14217,
+          "tokens_per_decision": 2843.4,
+          "llm_calls": 6,
+          "choices": {
+            "A:model-A-round-01-1": 4,
+            "A:trial:1": 1
+          }
+        },
+        "gain_best_rate": -0.2,
+        "gain_utility": -0.17871,
+        "token_ratio": 1.011,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "dataset_key": "A",
+          "kind": "batch_size_off",
+          "count": 1,
+          "lost": 0.07818,
+          "records": [
+            "sub-A-r03"
+          ]
+        },
+        "edit": "L1 front_load_procedure: batch_size_off",
+        "level": 1,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate",
+          "c-batch-generalization"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization",
+          "m-arxiv-batch-generalization"
+        ]
+      },
+      "chars": 1305,
+      "token_estimate": 435,
+      "generation": 3,
+      "split_from": "合并版-v3"
+    },
+    "v5-g1": {
+      "file": "v5-g1.md",
+      "sha256": "sha256:23e62e61280584ec2170fbc59b53cac58d5dd62b24966ff21ce8ad343baa52e9",
+      "parent": "v4-g2",
+      "created_at": "2026-11-27T06:44:59+00:00",
+      "changelog": "失败聚类 A/class_weight_factor_off（1 条，损失 0.0782）：L1 front_load_procedure: class_weight_factor_off；依据 c-early-stopping,c-learning-rate；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v4-g2",
+        "candidate": "v5-g1",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.6,
+          "utility_mean": 0.80711,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 14470,
+          "tokens_per_decision": 2894.0,
+          "llm_calls": 6,
+          "choices": {
+            "A:model-A-round-01-1": 3,
+            "A:model-A-round-05-1": 1,
+            "A:trial:4": 1
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.8,
+          "utility_mean": 0.98436,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 14217,
+          "tokens_per_decision": 2843.4,
+          "llm_calls": 6,
+          "choices": {
+            "A:model-A-round-01-1": 4,
+            "A:trial:1": 1
+          }
+        },
+        "gain_best_rate": -0.2,
+        "gain_utility": -0.17725,
+        "token_ratio": 1.018,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "dataset_key": "A",
+          "kind": "class_weight_factor_off",
+          "count": 1,
+          "lost": 0.07818,
+          "records": [
+            "sub-A-r03"
+          ]
+        },
+        "edit": "L1 front_load_procedure: class_weight_factor_off",
+        "level": 1,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization"
+        ]
+      },
+      "chars": 1323,
+      "token_estimate": 441,
+      "generation": 3,
+      "split_from": "合并版-v3"
+    },
+    "v5-g2": {
+      "file": "v5-g2.md",
+      "sha256": "sha256:5132105881181847a9991b02c0b9d60a19c65042a4883435a22419b66c8ee2d7",
+      "parent": "v4-g2",
+      "created_at": "2026-11-27T06:45:10+00:00",
+      "changelog": "失败聚类 A/learning_rate_off（1 条，损失 0.0782）：L0 append_rule: learning_rate_off；依据 c-early-stopping,c-learning-rate,c-finetune-stability,c-catastrophic-forgetting,c-batch-generalization,c-cmapss-rul；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v4-g2",
+        "candidate": "v5-g2",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.6,
+          "utility_mean": 0.80565,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 14407,
+          "tokens_per_decision": 2881.4,
+          "llm_calls": 6,
+          "choices": {
+            "A:model-A-round-01-1": 3,
+            "A:model-A-round-05-1": 1,
+            "A:trial:1": 1
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.8,
+          "utility_mean": 0.98436,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 14217,
+          "tokens_per_decision": 2843.4,
+          "llm_calls": 6,
+          "choices": {
+            "A:model-A-round-01-1": 4,
+            "A:trial:1": 1
+          }
+        },
+        "gain_best_rate": -0.2,
+        "gain_utility": -0.17871,
+        "token_ratio": 1.013,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "dataset_key": "A",
+          "kind": "learning_rate_off",
+          "count": 1,
+          "lost": 0.07818,
+          "records": [
+            "sub-A-r03"
+          ]
+        },
+        "edit": "L0 append_rule: learning_rate_off",
+        "level": 0,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate",
+          "c-finetune-stability",
+          "c-catastrophic-forgetting",
+          "c-batch-generalization",
+          "c-cmapss-rul"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization",
+          "m-arxiv-finetune-stability",
+          "m-arxiv-ewc",
+          "m-arxiv-batch-generalization",
+          "c-arxiv-cmapss"
+        ]
+      },
+      "chars": 1291,
+      "token_estimate": 430,
+      "generation": 3,
+      "split_from": "合并版-v3"
+    },
+    "v4-g3": {
+      "file": "v4-g3.md",
+      "sha256": "sha256:8eebc205859295607aaa0e7af8d3f1e17196ef817befcaafce4ad4b7f881866b",
+      "parent": "v3",
+      "created_at": "2026-11-28T00:11:15+00:00",
+      "changelog": "失败聚类 A/false_rollback（3 条，损失 2.4886）：L1 front_load_procedure: false_rollback；依据 c-early-stopping,c-learning-rate,c-cmapss-rul；翻转 0 条（门槛 3）；候选池线索（样本不足或冻结中，不改 active）",
+      "metrics": {
+        "parent": "v3",
+        "candidate": "v4-g3",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.47954,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 1,
+          "rolls": 0,
+          "tokens": 19300,
+          "tokens_per_decision": 3860.0,
+          "plan_tokens_per_decision": 3357.0,
+          "llm_calls": 9,
+          "choices": {
+            "A:trial:2": 2,
+            "A:model-A-round-09-1": 1,
+            "A:trial:4": 2
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.47808,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 1,
+          "rolls": 0,
+          "tokens": 19244,
+          "tokens_per_decision": 3848.8,
+          "plan_tokens_per_decision": 3345.4,
+          "llm_calls": 9,
+          "choices": {
+            "A:trial:4": 2,
+            "A:model-A-round-09-1": 1,
+            "A:trial:2": 1,
+            "A:trial:1": 1
+          }
+        },
+        "gain_best_rate": 0.0,
+        "gain_utility": 0.00146,
+        "token_ratio": 1.003,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "min_flips": 3,
+          "flips": 0,
+          "min_cluster_rows": 2,
+          "cluster_rows": 3,
+          "static_ok": true,
+          "violations": [],
+          "rules_sha256": "sha256:e55c1c4b992e27bf",
+          "frozen": true,
+          "would_pass": false,
+          "passed": false
+        },
+        "cluster": {
+          "dataset_key": "A",
+          "kind": "false_rollback",
+          "count": 3,
+          "lost": 2.48864,
+          "records": [
+            "sub-A-r05",
+            "sub-A-r10",
+            "sub-A-r06"
+          ]
+        },
+        "edit": "L1 front_load_procedure: false_rollback",
+        "level": 1,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate",
+          "c-cmapss-rul"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization",
+          "c-arxiv-cmapss"
+        ],
+        "counter_evidence": [],
+        "gold_support": [],
+        "status": "lead"
+      },
+      "chars": 1098,
+      "token_estimate": 366
+    },
+    "v4-g4": {
+      "file": "v4-g4.md",
+      "sha256": "sha256:cf96493f25c4b2c53300adfbc81a9c71eef388205b6a98d0f852427051f9bf22",
+      "parent": "v3",
+      "created_at": "2026-11-28T00:11:56+00:00",
+      "changelog": "失败聚类 A/batch_size_off（2 条，损失 0.1210）：L2 inject_decision_table: batch_size_off；依据 c-early-stopping,c-learning-rate,c-batch-generalization；翻转 0 条（门槛 3）；拒绝",
+      "metrics": {
+        "parent": "v3",
+        "candidate": "v4-g4",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.47395,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 1,
+          "rolls": 0,
+          "tokens": 19586,
+          "tokens_per_decision": 3917.2,
+          "plan_tokens_per_decision": 3435.4,
+          "llm_calls": 9,
+          "choices": {
+            "A:trial:4": 1,
+            "A:model-A-round-09-1": 1,
+            "A:trial:2": 2,
+            "A:trial:1": 1
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.47808,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 1,
+          "rolls": 0,
+          "tokens": 19244,
+          "tokens_per_decision": 3848.8,
+          "plan_tokens_per_decision": 3345.4,
+          "llm_calls": 9,
+          "choices": {
+            "A:trial:4": 2,
+            "A:model-A-round-09-1": 1,
+            "A:trial:2": 1,
+            "A:trial:1": 1
+          }
+        },
+        "gain_best_rate": 0.0,
+        "gain_utility": -0.00413,
+        "token_ratio": 1.027,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "min_flips": 3,
+          "flips": 0,
+          "min_cluster_rows": 2,
+          "cluster_rows": 2,
+          "static_ok": true,
+          "violations": [],
+          "rules_sha256": "sha256:e55c1c4b992e27bf",
+          "frozen": true,
+          "would_pass": false,
+          "passed": false
+        },
+        "cluster": {
+          "dataset_key": "A",
+          "kind": "batch_size_off",
+          "count": 2,
+          "lost": 0.12095,
+          "records": [
+            "sub-A2-r02",
+            "sub-A-r03"
+          ]
+        },
+        "edit": "L2 inject_decision_table: batch_size_off",
+        "level": 2,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate",
+          "c-batch-generalization"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization",
+          "m-arxiv-batch-generalization"
+        ],
+        "counter_evidence": [],
+        "gold_support": [
+          {
+            "topic": "batch_size",
+            "polarity": "prefers",
+            "values": [
+              "64"
+            ],
+            "states": 11,
+            "matching": 11,
+            "counter": 0,
+            "counter_rows": [],
+            "source": "benchmarks/submission/bench.jsonl#gold.trial.batch_size（split=dev）",
+            "detail": "批大小 推荐取值 64：11 个 dev 父状态里 0 个的最优取值不在其内"
+          }
+        ],
+        "status": "rejected"
+      },
+      "chars": 1163,
+      "token_estimate": 387
+    },
+    "v4-g5": {
+      "file": "v4-g5.md",
+      "sha256": "sha256:ad5fea316ce22737c2d6622271bb30d1219ab1ade6348b71029c75e1f2155471",
+      "parent": "v3",
+      "created_at": "2026-11-28T00:12:39+00:00",
+      "changelog": "失败聚类 A/class_weight_factor_off（2 条，损失 0.1210）：L2 inject_decision_table: class_weight_factor_off；依据 c-early-stopping,c-learning-rate；翻转 0 条（门槛 3）；拒绝",
+      "metrics": {
+        "parent": "v3",
+        "candidate": "v4-g5",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.47808,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 1,
+          "rolls": 0,
+          "tokens": 19765,
+          "tokens_per_decision": 3953.0,
+          "plan_tokens_per_decision": 3468.2,
+          "llm_calls": 9,
+          "choices": {
+            "A:trial:2": 3,
+            "A:model-A-round-09-1": 1,
+            "A:trial:1": 1
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.47808,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 1,
+          "rolls": 0,
+          "tokens": 19244,
+          "tokens_per_decision": 3848.8,
+          "plan_tokens_per_decision": 3345.4,
+          "llm_calls": 9,
+          "choices": {
+            "A:trial:4": 2,
+            "A:model-A-round-09-1": 1,
+            "A:trial:2": 1,
+            "A:trial:1": 1
+          }
+        },
+        "gain_best_rate": 0.0,
+        "gain_utility": 0.0,
+        "token_ratio": 1.037,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "min_flips": 3,
+          "flips": 0,
+          "min_cluster_rows": 2,
+          "cluster_rows": 2,
+          "static_ok": true,
+          "violations": [],
+          "rules_sha256": "sha256:e55c1c4b992e27bf",
+          "frozen": true,
+          "would_pass": false,
+          "passed": false
+        },
+        "cluster": {
+          "dataset_key": "A",
+          "kind": "class_weight_factor_off",
+          "count": 2,
+          "lost": 0.12095,
+          "records": [
+            "sub-A2-r02",
+            "sub-A-r03"
+          ]
+        },
+        "edit": "L2 inject_decision_table: class_weight_factor_off",
+        "level": 2,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization"
+        ],
+        "counter_evidence": [],
+        "gold_support": [],
+        "status": "rejected"
+      },
+      "chars": 1200,
+      "token_estimate": 400
+    }
+  },
+  "kernel": {
+    "format": "harness.prompt-kernel.v1",
+    "sha256": "sha256:d6581a2f1c8c82de62ba799c5f0918de331cdeb7629c11553fd38a94f4714dfc",
+    "text": "<!-- KERNEL:BEGIN -->\n【内核·不可改｜由 contest_submission 契约固定，任何改动整版拒绝】\n1. 输出协议与字段\n- 方案阶段只回复 {\"action\":\"train\",\"trials\":[...]} 或 {\"action\":\"skip\",\"select\":<选项>}。\n- 每条试验的字段恰好是 defaults 列出的键（可选 hidden），取值必须落在 trial_fields 内。\n- 取舍阶段只回复 {\"select\":<选项>}，选项来自 parent、trial:<n>、earlier_artifacts。\n- 不要输出解释、单位或 Markdown 代码块。\n2. 每线超参空间与值域\n- A：epochs∈{2,4,8,12,16,20,24,28}；learning_rate∈{0.0005,0.001,0.002}；batch_size∈{64,128,256}；selection∈{best,last}。\n- B：epochs∈{1,2,4,8,12,16}；learning_rate∈{0.001,0.003,0.005}；batch_size∈{64,128,256}；target_cap∈{300,400,500}；group_balanced∈{false,true}；selection∈{best,last}。\n- C：epochs∈{2,4,8,12,16,20}；learning_rate∈{0.001,0.002,0.003}；batch_size∈{128,256,512}；selection∈{best,last}。\n- 轮内预算：A ≤4 条/≤64 epoch 当量；B ≤4 条/≤32 epoch 当量；C ≤3 条/≤30 epoch 当量。\n3. 规则红线\n- 隐藏集只在第 10 轮评估一次；此前各轮不得使用隐藏集或隐藏指标。\n- 每轮只产出一个产物；不得为了有产出而采用更差的候选。\n- 不得编造平台未提供的指标；引用数字必须来自公开数据或本地实测文件。\n- 不得修改随机种子。\n4. 十轮闭环与 parent 回退\n- 每轮训练前定试验方案，从父检查点续训；训练后按公开验证指标定取舍。\n- 候选不优于父产物与既有产物时选 parent，或选回 earlier_artifacts 里公开指标更好的旧产物。\n- 连续多轮没有收益时可以 skip，并指定保留哪个已有产物。\n<!-- KERNEL:END -->",
+    "created_at": "2026-11-27T07:53:27+00:00",
+    "locked_at": "2026-11-27T07:53:27+00:00",
+    "history": [],
+    "source": "由 contest_submission 的 ALLOWED/DEFAULTS/BUDGET/SELECTION 与协议红线生成"
+  },
+  "constraints": {
+    "layer": 2,
+    "values": {
+      "epochs": [
+        2,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28
+      ],
+      "learning_rate": [
+        0.0005,
+        0.001,
+        0.002
+      ],
+      "batch_size": [
+        64,
+        128,
+        256
+      ],
+      "selection": [
+        "best",
+        "last"
+      ]
+    },
+    "confirmations": [],
+    "confirmed_at": "2026-11-27T07:53:27+00:00"
+  }
+}

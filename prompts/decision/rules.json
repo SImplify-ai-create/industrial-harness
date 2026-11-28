@@ -1,0 +1,110 @@
+{
+  "format": "harness.decision-rules.v1",
+  "updated_at": "2026-11-26T10:40:38+00:00",
+  "basis": {
+    "bench_sha256": "sha256:820d4cd9820e6e7cdc90b0571ff7d46819d687f3b28937ac83a5509de6b632dc",
+    "knowledge_digest": "sha256:943a9b2771912058"
+  },
+  "rules": [
+    {
+      "id": "rule-baseline",
+      "action": "crashed->widen, else continue",
+      "status": "active",
+      "dev_utility_mean": 0.01171
+    },
+    {
+      "id": "rule-capacity",
+      "action": "crashed & hidden<128 & misdirect>=0.5 -> widen; crashed -> reweight; else continue",
+      "status": "rejected",
+      "dev_utility_mean": 0.00943
+    },
+    {
+      "id": "rule-conservative",
+      "action": "crashed -> reweight; else continue",
+      "status": "rejected",
+      "dev_utility_mean": 0.00943
+    },
+    {
+      "id": "rule-search-c03-w64",
+      "action": "crashed & hidden<64 & misdirect>=0.3 -> widen; crashed -> reweight; else continue",
+      "status": "rejected",
+      "searched": {
+        "misdirect_threshold": 0.3,
+        "max_hidden": 64
+      },
+      "dev_utility_mean": 0.00943
+    },
+    {
+      "id": "rule-search-c03-w128",
+      "action": "crashed & hidden<128 & misdirect>=0.3 -> widen; crashed -> reweight; else continue",
+      "status": "rejected",
+      "searched": {
+        "misdirect_threshold": 0.3,
+        "max_hidden": 128
+      },
+      "dev_utility_mean": 0.00943
+    },
+    {
+      "id": "rule-search-c05-w64",
+      "action": "crashed & hidden<64 & misdirect>=0.5 -> widen; crashed -> reweight; else continue",
+      "status": "rejected",
+      "searched": {
+        "misdirect_threshold": 0.5,
+        "max_hidden": 64
+      },
+      "dev_utility_mean": 0.00943
+    },
+    {
+      "id": "rule-search-c05-w128",
+      "action": "crashed & hidden<128 & misdirect>=0.5 -> widen; crashed -> reweight; else continue",
+      "status": "rejected",
+      "searched": {
+        "misdirect_threshold": 0.5,
+        "max_hidden": 128
+      },
+      "dev_utility_mean": 0.00943
+    },
+    {
+      "id": "rule-search-c07-w64",
+      "action": "crashed & hidden<64 & misdirect>=0.7 -> widen; crashed -> reweight; else continue",
+      "status": "rejected",
+      "searched": {
+        "misdirect_threshold": 0.7,
+        "max_hidden": 64
+      },
+      "dev_utility_mean": 0.00943
+    },
+    {
+      "id": "rule-search-c07-w128",
+      "action": "crashed & hidden<128 & misdirect>=0.7 -> widen; crashed -> reweight; else continue",
+      "status": "rejected",
+      "searched": {
+        "misdirect_threshold": 0.7,
+        "max_hidden": 128
+      },
+      "dev_utility_mean": 0.00943
+    }
+  ],
+  "evidence": [
+    {
+      "source": "m-arxiv-class-balanced-loss",
+      "title": "类别不平衡时应按有效样本数（effective number of samples）重新加权，而不是简单按类别频次取倒数；重加权是比直接扩容更先行的动作。",
+      "claim": "c-class-balanced"
+    },
+    {
+      "source": "m-arxiv-focal-loss",
+      "title": "focal loss 通过降低易分样本的损失权重来缓解类别不平衡，等价于对难分类别做更大幅度的重加权。",
+      "claim": "c-focal-loss"
+    },
+    {
+      "source": "m-textbook-dl-optimization",
+      "title": "模型选择应依据验证集并配合早停，避免用末轮参数覆盖已验证的最优点。",
+      "claim": "c-early-stopping"
+    },
+    {
+      "source": "m-github-class-balanced-loss",
+      "title": "官方实现以每类有效样本数计算 class-balanced 权重，可直接复算，不需要额外超参搜索。",
+      "claim": "c-cb-implementation"
+    }
+  ]
+}

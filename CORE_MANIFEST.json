@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "generated_at": "2026-11-26T10:42:17",
+  "files": {
+    "harness/loop.py": "8f19faa69fbe79703439cd1d54c7f50ebb6d312bc083f182c3dbb634f0df96ca",
+    "harness/gate.py": "ff2991f93ace993ae31fbd8ec4dea3023fa4e88a4ff378f39b7e091e0974f850",
+    "harness/registry.py": "c70930ee0f6580b35f6050026bdc804e51c891efca99432dc5b49b411890b5e1",
+    "harness/budget.py": "3e0262fa5c8fb8594716827f5703f236397ec54156831ea1197c0038d7200024",
+    "harness/sandbox.py": "599048634c9b21328b86962761ac6ae8a71fbfa8fcfe95de3c91aa9f71842be3",
+    "harness/search.py": "ad043b66302c0c2c63b5209eeff2c3853247e846e03e13302b39988076cf3604",
+    "harness/manifest.py": "2b386645673cdf299ea201de2306f006e53a1b5ebdbd7dfa360c06d14305a1ef",
+    "harness/config.py": "ce44b2d89fc66faddeb7ebd35e4a9de531e89f86c2417372696be2c9d90d0549",
+    "harness/evolve.py": "a9bd2be16a0e91f659cf7c8b78ed3d20e4688acb457321f677874a19b65ac785",
+    "harness/lesson_bank.py": "4b90b65eba9e1a96cd08f0e2ba540d677007462901eaf96a9f8b02b26fabc8b7",
+    "harness/solution_tree.py": "09e9699043e6c7cb77636c08aed731a95ed153e890a9dfc0ee69d25f014464d4",
+    "harness/detectors/__init__.py": "ca45a32f237ff52aff7db8d2851d1aec5ea574cd7d29761dc20f9cebaa5486a3",
+    "harness/detectors/registry.py": "97f74599875fef6f05814740d5c83d05e0719bda84f132738238e9a5576416ea",
+    "harness/detectors/kernels.py": "f23046e4b1b7aa3f96d031f80c243833eb0bd2e4f5952f7a9fa46ce533d79ce9"
+  }
+}

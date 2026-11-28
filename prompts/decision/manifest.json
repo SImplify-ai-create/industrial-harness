@@ -1,0 +1,713 @@
+{
+  "format": "harness.prompt-registry.v1",
+  "active": "v2-g6",
+  "versions": {
+    "v1": {
+      "file": "v1.md",
+      "sha256": "sha256:976a681bdc15e12da3e9ce283d8cc7a95fc6cda95db8b92567156def86d7acd7",
+      "parent": null,
+      "created_at": "2026-11-26T07:29:52+00:00",
+      "changelog": "初始版本：原样迁出自 cpu-a-guide-20261110-v1/baselines/harness_llm.py 的 SYSTEM_PROMPT，未改写一个字；用于建立单一事实源，后续增量编辑只能新增版本。",
+      "metrics": {
+        "decision_bench": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.3,
+          "utility_mean": 0.01554,
+          "utility_loss_mean": 0.01653,
+          "schema_errors": 0,
+          "tokens": 18471,
+          "tokens_per_decision": 923.5,
+          "llm_calls": 0,
+          "evaluated_at": "2026-11-26T08:41:56+00:00"
+        },
+        "note": "尚未在冻结基准上评估"
+      },
+      "chars": 605,
+      "token_estimate": 201
+    },
+    "v2": {
+      "file": "v2.md",
+      "sha256": "sha256:25209bb37244a3b3c5c1d87eacc2a3ba98a09b0a2c82109f1ba7f11782b1fe8b",
+      "parent": "v1",
+      "created_at": "2026-11-26T07:57:35+00:00",
+      "changelog": "失败聚类 continue→widen_and_reweight（3 条，损失 0.2062）：replace_last_paragraph: continue -> widen_and_reweight；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v1",
+        "candidate": "v2",
+        "dev_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.3,
+          "utility_mean": 0.01554,
+          "utility_loss_mean": 0.01653,
+          "schema_errors": 0,
+          "tokens": 18991,
+          "tokens_per_decision": 949.5,
+          "llm_calls": 20
+        },
+        "parent_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.3,
+          "utility_mean": 0.01554,
+          "utility_loss_mean": 0.01653,
+          "schema_errors": 0,
+          "tokens": 18471,
+          "tokens_per_decision": 923.5,
+          "llm_calls": 20
+        },
+        "gain_accuracy": 0.0,
+        "gain_utility": 0.0,
+        "token_ratio": 1.028,
+        "gate": {
+          "min_accuracy_gain": 0.05,
+          "min_utility_gain": 0.005,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "gold": "continue",
+          "predicted": "widen_and_reweight",
+          "hidden": "hidden<128",
+          "crash": "crash=2",
+          "misdirect": "misdirect=0.1",
+          "count": 3,
+          "lost": 0.20622,
+          "records": [
+            "cf-4c52e955-b24-reweight",
+            "cf-4c52e955-b24-widen_and_reweight",
+            "cf-edf236e0-b3-widen_and_reweight"
+          ]
+        },
+        "edit": "replace_last_paragraph: continue -> widen_and_reweight",
+        "evidence": [
+          "m-arxiv-finetune-stability",
+          "m-arxiv-focal-loss"
+        ]
+      },
+      "chars": 655,
+      "token_estimate": 218
+    },
+    "v2-g1": {
+      "file": "v2-g1.md",
+      "sha256": "sha256:a523cc6438db199a7548d59c2c89f222804a4630cb3c898033d710e0d2d82da6",
+      "parent": "v1",
+      "created_at": "2026-11-26T07:58:26+00:00",
+      "changelog": "失败聚类 reweight→widen_and_reweight（4 条，损失 0.0563）：replace_last_paragraph: reweight -> widen_and_reweight；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v1",
+        "candidate": "v2-g1",
+        "dev_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.25,
+          "utility_mean": 0.01257,
+          "utility_loss_mean": 0.02013,
+          "schema_errors": 0,
+          "tokens": 19247,
+          "tokens_per_decision": 962.4,
+          "llm_calls": 20
+        },
+        "parent_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.3,
+          "utility_mean": 0.01554,
+          "utility_loss_mean": 0.01653,
+          "schema_errors": 0,
+          "tokens": 18471,
+          "tokens_per_decision": 923.5,
+          "llm_calls": 20
+        },
+        "gain_accuracy": -0.05,
+        "gain_utility": -0.00297,
+        "token_ratio": 1.042,
+        "gate": {
+          "min_accuracy_gain": 0.05,
+          "min_utility_gain": 0.005,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "gold": "reweight",
+          "predicted": "widen_and_reweight",
+          "hidden": "hidden<128",
+          "crash": "crash=1",
+          "misdirect": "misdirect=0.1",
+          "count": 4,
+          "lost": 0.05627,
+          "records": [
+            "cf-10f148d8-b12-reweight",
+            "cf-10f148d8-b12-widen_and_reweight",
+            "cf-d84ca797-b12-reweight",
+            "cf-fd1e08b2-b3-continue"
+          ]
+        },
+        "edit": "replace_last_paragraph: reweight -> widen_and_reweight",
+        "evidence": [
+          "m-arxiv-finetune-stability",
+          "m-arxiv-focal-loss"
+        ]
+      },
+      "chars": 683,
+      "token_estimate": 227
+    },
+    "v2-g2": {
+      "file": "v2-g2.md",
+      "sha256": "sha256:25209bb37244a3b3c5c1d87eacc2a3ba98a09b0a2c82109f1ba7f11782b1fe8b",
+      "parent": "v1",
+      "created_at": "2026-11-26T07:58:26+00:00",
+      "changelog": "失败聚类 continue→widen_and_reweight（1 条，损失 0.0358）：replace_last_paragraph: continue -> widen_and_reweight；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v1",
+        "candidate": "v2-g2",
+        "dev_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.3,
+          "utility_mean": 0.01554,
+          "utility_loss_mean": 0.01653,
+          "schema_errors": 0,
+          "tokens": 18991,
+          "tokens_per_decision": 949.5,
+          "llm_calls": 0
+        },
+        "parent_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.3,
+          "utility_mean": 0.01554,
+          "utility_loss_mean": 0.01653,
+          "schema_errors": 0,
+          "tokens": 18471,
+          "tokens_per_decision": 923.5,
+          "llm_calls": 20
+        },
+        "gain_accuracy": 0.0,
+        "gain_utility": 0.0,
+        "token_ratio": 1.028,
+        "gate": {
+          "min_accuracy_gain": 0.05,
+          "min_utility_gain": 0.005,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "gold": "continue",
+          "predicted": "widen_and_reweight",
+          "hidden": "hidden<128",
+          "crash": "crash=2",
+          "misdirect": "misdirect=0.2",
+          "count": 1,
+          "lost": 0.03576,
+          "records": [
+            "cf-738c0fe9-b12-continue"
+          ]
+        },
+        "edit": "replace_last_paragraph: continue -> widen_and_reweight",
+        "evidence": [
+          "m-arxiv-finetune-stability",
+          "m-arxiv-focal-loss"
+        ]
+      },
+      "chars": 655,
+      "token_estimate": 218
+    },
+    "v2-g3": {
+      "file": "v2-g3.md",
+      "sha256": "sha256:6874268c30fa1a8d5c687820d094e7f2a28fd8b81babc56cbba76a6a8d2ada8a",
+      "parent": "v1",
+      "created_at": "2026-11-26T08:43:22+00:00",
+      "changelog": "失败聚类 continue→widen_and_reweight（3 条，损失 0.2062）：L1 front_load_procedure: continue -> widen_and_reweight；依据 c-ewc,c-wide-capacity,c-early-stopping；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v1",
+        "candidate": "v2-g3",
+        "dev_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.3,
+          "utility_mean": 0.01554,
+          "utility_loss_mean": 0.01653,
+          "schema_errors": 0,
+          "tokens": 19278,
+          "tokens_per_decision": 963.9,
+          "llm_calls": 20
+        },
+        "parent_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.3,
+          "utility_mean": 0.01554,
+          "utility_loss_mean": 0.01653,
+          "schema_errors": 0,
+          "tokens": 18471,
+          "tokens_per_decision": 923.5,
+          "llm_calls": 0
+        },
+        "gain_accuracy": 0.0,
+        "gain_utility": 0.0,
+        "token_ratio": 1.044,
+        "gate": {
+          "min_accuracy_gain": 0.05,
+          "min_utility_gain": 0.005,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "gold": "continue",
+          "predicted": "widen_and_reweight",
+          "hidden": "hidden<128",
+          "crash": "crash=2",
+          "misdirect": "misdirect=0.1",
+          "count": 3,
+          "lost": 0.20622,
+          "records": [
+            "cf-4c52e955-b24-reweight",
+            "cf-4c52e955-b24-widen_and_reweight",
+            "cf-edf236e0-b3-widen_and_reweight"
+          ]
+        },
+        "edit": "L1 front_load_procedure: continue -> widen_and_reweight",
+        "level": 1,
+        "claims": [
+          "c-ewc",
+          "c-wide-capacity",
+          "c-early-stopping"
+        ],
+        "evidence": [
+          "m-arxiv-ewc",
+          "m-arxiv-wide-resnet",
+          "m-textbook-dl-optimization"
+        ]
+      },
+      "chars": 693,
+      "token_estimate": 231
+    },
+    "v2-g4": {
+      "file": "v2-g4.md",
+      "sha256": "sha256:3296a7135b47c0d5ebd1c36e7d4ad9e1329c9279aa02f7fd82083792274347fb",
+      "parent": "v1",
+      "created_at": "2026-11-26T08:45:46+00:00",
+      "changelog": "失败聚类 reweight→widen_and_reweight（4 条，损失 0.0563）：L1 front_load_procedure: reweight -> widen_and_reweight；依据 c-class-balanced,c-focal-loss,c-early-stopping,c-cb-implementation；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v1",
+        "candidate": "v2-g4",
+        "dev_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.3,
+          "utility_mean": 0.01554,
+          "utility_loss_mean": 0.01653,
+          "schema_errors": 0,
+          "tokens": 19637,
+          "tokens_per_decision": 981.9,
+          "llm_calls": 20
+        },
+        "parent_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.3,
+          "utility_mean": 0.01554,
+          "utility_loss_mean": 0.01653,
+          "schema_errors": 0,
+          "tokens": 18471,
+          "tokens_per_decision": 923.5,
+          "llm_calls": 0
+        },
+        "gain_accuracy": 0.0,
+        "gain_utility": 0.0,
+        "token_ratio": 1.063,
+        "gate": {
+          "min_accuracy_gain": 0.05,
+          "min_utility_gain": 0.005,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "gold": "reweight",
+          "predicted": "widen_and_reweight",
+          "hidden": "hidden<128",
+          "crash": "crash=1",
+          "misdirect": "misdirect=0.1",
+          "count": 4,
+          "lost": 0.05627,
+          "records": [
+            "cf-10f148d8-b12-reweight",
+            "cf-10f148d8-b12-widen_and_reweight",
+            "cf-d84ca797-b12-reweight",
+            "cf-fd1e08b2-b3-continue"
+          ]
+        },
+        "edit": "L1 front_load_procedure: reweight -> widen_and_reweight",
+        "level": 1,
+        "claims": [
+          "c-class-balanced",
+          "c-focal-loss",
+          "c-early-stopping",
+          "c-cb-implementation"
+        ],
+        "evidence": [
+          "m-arxiv-class-balanced-loss",
+          "m-arxiv-focal-loss",
+          "m-textbook-dl-optimization",
+          "m-github-class-balanced-loss"
+        ]
+      },
+      "chars": 715,
+      "token_estimate": 238
+    },
+    "v2-g5": {
+      "file": "v2-g5.md",
+      "sha256": "sha256:e474a6c589add12bd1a67b848dd9985200ae32558766bb46c669c914ba366b28",
+      "parent": "v1",
+      "created_at": "2026-11-26T08:46:37+00:00",
+      "changelog": "失败聚类 continue→widen_and_reweight（1 条，损失 0.0358）：L2 inject_ledger_stats: continue -> widen_and_reweight；依据 c-ewc,c-wide-capacity,c-early-stopping；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v1",
+        "candidate": "v2-g5",
+        "dev_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.25,
+          "utility_mean": 0.01545,
+          "utility_loss_mean": 0.01724,
+          "schema_errors": 0,
+          "tokens": 19532,
+          "tokens_per_decision": 976.6,
+          "llm_calls": 20
+        },
+        "parent_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.3,
+          "utility_mean": 0.01554,
+          "utility_loss_mean": 0.01653,
+          "schema_errors": 0,
+          "tokens": 18471,
+          "tokens_per_decision": 923.5,
+          "llm_calls": 0
+        },
+        "gain_accuracy": -0.05,
+        "gain_utility": -9e-05,
+        "token_ratio": 1.057,
+        "gate": {
+          "min_accuracy_gain": 0.05,
+          "min_utility_gain": 0.005,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "gold": "continue",
+          "predicted": "widen_and_reweight",
+          "hidden": "hidden<128",
+          "crash": "crash=2",
+          "misdirect": "misdirect=0.2",
+          "count": 1,
+          "lost": 0.03576,
+          "records": [
+            "cf-738c0fe9-b12-continue"
+          ]
+        },
+        "edit": "L2 inject_ledger_stats: continue -> widen_and_reweight",
+        "level": 2,
+        "claims": [
+          "c-ewc",
+          "c-wide-capacity",
+          "c-early-stopping"
+        ],
+        "evidence": [
+          "m-arxiv-ewc",
+          "m-arxiv-wide-resnet",
+          "m-textbook-dl-optimization"
+        ]
+      },
+      "chars": 724,
+      "token_estimate": 241
+    },
+    "v2-g6": {
+      "file": "v2-g6.md",
+      "sha256": "sha256:4928ae58ce38b60703154ae6596bab412c2cc8f2e6df790591d5bc9b94b4dd56",
+      "parent": "v1",
+      "created_at": "2026-11-26T10:41:18+00:00",
+      "changelog": "失败聚类 continue→widen_and_reweight（3 条，损失 0.2062）：L2 inject_decision_table: continue -> widen_and_reweight；依据 c-ewc,c-wide-capacity,c-early-stopping；采纳",
+      "metrics": {
+        "parent": "v1",
+        "candidate": "v2-g6",
+        "dev_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.45,
+          "utility_mean": 0.02995,
+          "utility_loss_mean": 0.00211,
+          "schema_errors": 0,
+          "tokens": 18247,
+          "tokens_per_decision": 912.4,
+          "llm_calls": 20
+        },
+        "parent_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.3,
+          "utility_mean": 0.01554,
+          "utility_loss_mean": 0.01653,
+          "schema_errors": 0,
+          "tokens": 18471,
+          "tokens_per_decision": 923.5,
+          "llm_calls": 0
+        },
+        "gain_accuracy": 0.15,
+        "gain_utility": 0.01441,
+        "token_ratio": 0.988,
+        "gate": {
+          "min_accuracy_gain": 0.05,
+          "min_utility_gain": 0.005,
+          "max_token_ratio": 1.2,
+          "passed": true
+        },
+        "cluster": {
+          "gold": "continue",
+          "predicted": "widen_and_reweight",
+          "hidden": "hidden<128",
+          "crash": "crash=2",
+          "misdirect": "misdirect=0.1",
+          "count": 3,
+          "lost": 0.20622,
+          "records": [
+            "cf-4c52e955-b24-reweight",
+            "cf-4c52e955-b24-widen_and_reweight",
+            "cf-edf236e0-b3-widen_and_reweight"
+          ]
+        },
+        "edit": "L2 inject_decision_table: continue -> widen_and_reweight",
+        "level": 2,
+        "claims": [
+          "c-ewc",
+          "c-wide-capacity",
+          "c-early-stopping"
+        ],
+        "evidence": [
+          "m-arxiv-ewc",
+          "m-arxiv-wide-resnet",
+          "m-textbook-dl-optimization"
+        ]
+      },
+      "chars": 729,
+      "token_estimate": 243
+    },
+    "v3": {
+      "file": "v3.md",
+      "sha256": "sha256:6cbe55d922fcb6bf49aca43c709f08b9eb76595b3d3b920b845670f7b2e72891",
+      "parent": "v2-g6",
+      "created_at": "2026-11-26T10:42:10+00:00",
+      "changelog": "失败聚类 reweight→continue（4 条，损失 0.0291）：L0 append_rule: reweight -> continue；依据 c-class-balanced,c-focal-loss,c-early-stopping,c-cb-implementation；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v2-g6",
+        "candidate": "v3",
+        "dev_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.25,
+          "utility_mean": 0.01257,
+          "utility_loss_mean": 0.02013,
+          "schema_errors": 0,
+          "tokens": 20492,
+          "tokens_per_decision": 1024.6,
+          "llm_calls": 20
+        },
+        "parent_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.45,
+          "utility_mean": 0.02995,
+          "utility_loss_mean": 0.00211,
+          "schema_errors": 0,
+          "tokens": 18247,
+          "tokens_per_decision": 912.4,
+          "llm_calls": 20
+        },
+        "gain_accuracy": -0.2,
+        "gain_utility": -0.01738,
+        "token_ratio": 1.123,
+        "gate": {
+          "min_accuracy_gain": 0.05,
+          "min_utility_gain": 0.005,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "gold": "reweight",
+          "predicted": "continue",
+          "hidden": "hidden<128",
+          "crash": "crash=1",
+          "misdirect": "misdirect=0.1",
+          "count": 4,
+          "lost": 0.02914,
+          "records": [
+            "cf-10f148d8-b12-reweight",
+            "cf-10f148d8-b12-widen_and_reweight",
+            "cf-d84ca797-b12-reweight",
+            "cf-fd1e08b2-b3-continue"
+          ]
+        },
+        "edit": "L0 append_rule: reweight -> continue",
+        "level": 0,
+        "claims": [
+          "c-class-balanced",
+          "c-focal-loss",
+          "c-early-stopping",
+          "c-cb-implementation"
+        ],
+        "evidence": [
+          "m-arxiv-class-balanced-loss",
+          "m-arxiv-focal-loss",
+          "m-textbook-dl-optimization",
+          "m-github-class-balanced-loss"
+        ]
+      },
+      "chars": 809,
+      "token_estimate": 269
+    },
+    "v3-g1": {
+      "file": "v3-g1.md",
+      "sha256": "sha256:2ba5ceaca6eea28d8722a6e35ae1dc89f204cb459c3a1978ad0eede60ecbd468",
+      "parent": "v2-g6",
+      "created_at": "2026-11-26T10:43:06+00:00",
+      "changelog": "失败聚类 widen_and_reweight→continue（6 条，损失 0.0128）：L0 append_rule: widen_and_reweight -> continue；依据 c-concept-drift-taxonomy,c-ewc；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v2-g6",
+        "candidate": "v3-g1",
+        "dev_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.35,
+          "utility_mean": 0.01636,
+          "utility_loss_mean": 0.01571,
+          "schema_errors": 0,
+          "tokens": 20731,
+          "tokens_per_decision": 1036.5,
+          "llm_calls": 20
+        },
+        "parent_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.45,
+          "utility_mean": 0.02995,
+          "utility_loss_mean": 0.00211,
+          "schema_errors": 0,
+          "tokens": 18247,
+          "tokens_per_decision": 912.4,
+          "llm_calls": 20
+        },
+        "gain_accuracy": -0.1,
+        "gain_utility": -0.01359,
+        "token_ratio": 1.136,
+        "gate": {
+          "min_accuracy_gain": 0.05,
+          "min_utility_gain": 0.005,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "gold": "widen_and_reweight",
+          "predicted": "continue",
+          "hidden": "hidden<128",
+          "crash": "crash=1",
+          "misdirect": "misdirect=0.1",
+          "count": 6,
+          "lost": 0.01283,
+          "records": [
+            "cf-2bd71ed0-b6-continue",
+            "cf-0b066665-b6-continue",
+            "cf-0b066665-b6-reweight",
+            "cf-0b066665-b6-widen_and_reweight",
+            "harness-llm-cycle-1",
+            "cf-4c40b494-b3-reweight"
+          ]
+        },
+        "edit": "L0 append_rule: widen_and_reweight -> continue",
+        "level": 0,
+        "claims": [
+          "c-concept-drift-taxonomy",
+          "c-ewc"
+        ],
+        "evidence": [
+          "m-arxiv-concept-drift-survey",
+          "m-arxiv-ewc"
+        ]
+      },
+      "chars": 818,
+      "token_estimate": 272
+    },
+    "v3-g2": {
+      "file": "v3-g2.md",
+      "sha256": "sha256:70479d09bd77e6acd75c7c7c762ff0c77875deb90c82d2a585248d18673c0db3",
+      "parent": "v2-g6",
+      "created_at": "2026-11-26T10:43:56+00:00",
+      "changelog": "失败聚类 reweight→continue（1 条，损失 0.0003）：L1 front_load_procedure: reweight -> continue；依据 c-class-balanced,c-focal-loss,c-early-stopping,c-cb-implementation；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v2-g6",
+        "candidate": "v3-g2",
+        "dev_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.25,
+          "utility_mean": 0.01257,
+          "utility_loss_mean": 0.02013,
+          "schema_errors": 0,
+          "tokens": 20305,
+          "tokens_per_decision": 1015.2,
+          "llm_calls": 20
+        },
+        "parent_slice": {
+          "records": 20,
+          "gold_defined": 20,
+          "accuracy": 0.45,
+          "utility_mean": 0.02995,
+          "utility_loss_mean": 0.00211,
+          "schema_errors": 0,
+          "tokens": 18247,
+          "tokens_per_decision": 912.4,
+          "llm_calls": 20
+        },
+        "gain_accuracy": -0.2,
+        "gain_utility": -0.01738,
+        "token_ratio": 1.113,
+        "gate": {
+          "min_accuracy_gain": 0.05,
+          "min_utility_gain": 0.005,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "gold": "reweight",
+          "predicted": "continue",
+          "hidden": "hidden<128",
+          "crash": "crash=2",
+          "misdirect": "misdirect=0.2",
+          "count": 1,
+          "lost": 0.0003,
+          "records": [
+            "cf-321c9af3-b3-widen_and_reweight"
+          ]
+        },
+        "edit": "L1 front_load_procedure: reweight -> continue",
+        "level": 1,
+        "claims": [
+          "c-class-balanced",
+          "c-focal-loss",
+          "c-early-stopping",
+          "c-cb-implementation"
+        ],
+        "evidence": [
+          "m-arxiv-class-balanced-loss",
+          "m-arxiv-focal-loss",
+          "m-textbook-dl-optimization",
+          "m-github-class-balanced-loss"
+        ]
+      },
+      "chars": 793,
+      "token_estimate": 264
+    }
+  }
+}

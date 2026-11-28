@@ -1,0 +1,28 @@
+{
+  "created_at": "2026-11-26T07:54:03+00:00",
+  "size": 20,
+  "ids": [
+    "cf-4c52e955-b24-reweight",
+    "cf-ae30496a-b6-reweight",
+    "cf-4c52e955-b24-widen_and_reweight",
+    "cf-6638f55d-b3-continue",
+    "cf-66313dfa-b24-widen_and_reweight",
+    "cf-738c0fe9-b12-continue",
+    "cf-0b066665-b6-continue",
+    "cf-164f52fb-b6-continue",
+    "cf-fd1e08b2-b3-continue",
+    "harness-llm-cycle-1",
+    "cf-4c40b494-b3-reweight",
+    "cf-2bd71ed0-b6-continue",
+    "cf-d84ca797-b12-reweight",
+    "cf-0b066665-b6-widen_and_reweight",
+    "cf-321c9af3-b3-widen_and_reweight",
+    "cf-10f148d8-b12-reweight",
+    "cf-66313dfa-b24-continue",
+    "cf-10f148d8-b12-widen_and_reweight",
+    "cf-edf236e0-b3-widen_and_reweight",
+    "cf-0b066665-b6-reweight"
+  ],
+  "gold_defined": 20,
+  "bench_sha256": "sha256:c1127e615e8cac78dbd279f2addd43a76f808b86227b1fc6f69233a012e42d91"
+}

@@ -1,0 +1,61 @@
+{
+  "note": "代理验证集只由公开数据构成；不是隐藏集。hidden_sha256 仅用于确认隐藏归档未被改动。",
+  "lines": {
+    "A": {
+      "source": {
+        "train_sha256": "sha256:c724014feb2c968d144e167f4997d2ad2125df3825abf4306c9c87c8f08de6c0",
+        "validation_sha256": "sha256:6be1370388bf67d017f7426a51e149a65baf9bc1186f5f41f6731ce5006ffbee"
+      },
+      "name": "A_bal",
+      "rule": "validation 中每类按文件顺序取前 100 个样本，macro-F1",
+      "rows": 505,
+      "rows_per_class": {
+        "0": 100,
+        "1": 100,
+        "2": 100,
+        "3": 100,
+        "4": 100,
+        "5": 5
+      },
+      "ids_sha256": "0577bd9447194953e3b1467762c8b96e58a4f4b001ffdf5f67a7c18c3a7e56c3",
+      "hidden_sha256": "a4683d40a618500b92d5d9a5235f65fc8b36cb9f12e6eeafb0a95ecca7ea006e",
+      "file": "A_bal.json"
+    },
+    "B": {
+      "source": {
+        "train_sha256": "sha256:71b2663fffd3d7ef6dca8a7b3feb31c3feb96c57f385335d03041a5fa431054a",
+        "validation_sha256": "sha256:23673a66bc22a166bf2f47b18f9c9d594f7e66a9aad88ddbccbcaea2310d9eb3"
+      },
+      "name": "B_lobo",
+      "rule": "train+validation 共 12 个轴承，留一轴承：其余轴承训练、留出轴承算 RMSE；汇总逐轴承均值、最差、末段 K 行",
+      "tail_k": [
+        50,
+        100,
+        150
+      ],
+      "ids_sha256": "763e56c533cd2766dd831e49cffb27368c79b38a6371dc50193d1e3d829b7524",
+      "hidden_sha256": "8f17a3394c38031da02871640c46d375b13a4bddb4f636f33ea6105c912efc0f",
+      "file": "B_lobo.json"
+    },
+    "C": {
+      "source": {
+        "train_sha256": "sha256:fcfaeaf1e50a0cc01766dfba5fd34c7369f1fe14bf583111837e847865fac281",
+        "validation_sha256": "sha256:0cc747f9998c5d7ee1e4eac6aec0db9f5ed4d2de149a1b1cbe689cce6b6aaca7"
+      },
+      "name": "C_group",
+      "rule": "train 的 496 台发动机按名称排序后 5 折稳定分组（同一台发动机同一折）；分组 CV 只用于离线选配方，比赛内用公开验证（本身就是按发动机留出）",
+      "folds": {
+        "0": 23307,
+        "1": 21545,
+        "2": 22933,
+        "3": 22769,
+        "4": 22535
+      },
+      "unit_count": 496,
+      "units_sha256": "87f37f781d7c362cb22511cbfef281df1e55de74732d19a5800a4a760150cee2",
+      "ids_sha256": "a14e7537d2df25fd1ba98e3175af4bd56a7f488071f2f801e77d5a2d66c8bade",
+      "hidden_sha256": "6e38f2765e7ac3d536422e8b4410523fa4b628824c10db616e7dab8ed0051efb",
+      "file": "C_group.json"
+    }
+  }
+}

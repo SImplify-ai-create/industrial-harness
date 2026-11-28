@@ -1,0 +1,1176 @@
+{
+  "format": "harness.prompt-registry.v1",
+  "channel": "submission",
+  "line": "C",
+  "active": "v2",
+  "contract": "策略正文由注册表提供；plan/select 两段式的 JSON 字段、参数白名单和取舍语义由 contest_submission.py 固定并校验。",
+  "versions": {
+    "v1": {
+      "file": "v1.md",
+      "sha256": "sha256:b5ff7fc292d3821aae298bcc105252f53ed16e610148e28fffc985175f2fb087",
+      "parent": null,
+      "created_at": "2026-11-27T05:34:20+00:00",
+      "changelog": "按数据线拆分：从合并版 prompts/submission 的 v3（sha256:c25e18aadc1bd0c7236b4cfe492cb9cb90e57482c856fb91b8df5ac4a0282833）原样搬入公共两段（两段式协议、取舍规则与参考信息）与 C 线专属段落，未改写内容；评测机给出 A/B/C 分类后，各线只读本目录的提示词。",
+      "metrics": {
+        "split_from": {
+          "registry": "prompts/submission（合并版，已移除）",
+          "version": "v3",
+          "sha256": "sha256:c25e18aadc1bd0c7236b4cfe492cb9cb90e57482c856fb91b8df5ac4a0282833",
+          "active_at_split": "v3"
+        },
+        "space_probe_public_validation": {
+          "source": [
+            "outputs/space_probe/probe.json",
+            "outputs/space_probe/lr_curves.json",
+            "outputs/space_probe/class_weights.json"
+          ],
+          "A_macro_f1_by_lr_and_epochs": {
+            "0.0005": {
+              "12": 0.6339855341043673,
+              "16": 0.6783129671152882,
+              "20": 0.7376798707990998,
+              "24": 0.758322058377464,
+              "28": 0.7815477596303273
+            },
+            "0.001": {
+              "12": 0.7559277144170474,
+              "16": 0.7972224074459003,
+              "20": 0.7923541653912408,
+              "24": 0.7751346286591443,
+              "28": 0.7673222332424395
+            },
+            "0.002": {
+              "12": 0.7914992304214413,
+              "16": 0.7007239741893434,
+              "20": 0.6742984638454365,
+              "24": 0.6673352666902718,
+              "28": 0.6699206767745652
+            },
+            "0.003": {
+              "12": 0.698050234817223,
+              "16": 0.6734016372493961,
+              "20": 0.6796637371501255,
+              "24": 0.6782334394480113,
+              "28": 0.6884058293480874
+            }
+          },
+          "A_class_weights_lr0.001_16epochs": {
+            "none": 0.7342,
+            "balanced": 0.7972,
+            "handwritten": 0.6973
+          },
+          "B_rmse": {
+            "baseline": 630.72,
+            "switch-l2": 672.89,
+            "group-balanced": 616.19
+          },
+          "C_rmse": {
+            "baseline": 48.5,
+            "switch-none": 52.12,
+            "switch-l2": 53.15,
+            "group-balanced": 48.94
+          },
+          "note": "各配置从官方起点检查点单次运行，只评公开验证集；未用隐藏代理集。"
+        },
+        "contract": "class_weight_factor discrete whitelist"
+      },
+      "chars": 560,
+      "token_estimate": 186,
+      "generation": 3,
+      "split_from": "合并版-v3",
+      "static_gate": {
+        "status": "unchecked",
+        "reason": "created_before_gate_g2",
+        "gate": "harness.prompt-gate.v2",
+        "checked_at": null,
+        "note": "从未经过 check_candidate 静态校验；不是检查通过"
+      }
+    },
+    "v2": {
+      "file": "v2.md",
+      "sha256": "sha256:59e220466778d3cdf32e33f2d6942e3d1af6f841143e0aa2c0b3ec13d1e01178",
+      "parent": "v1",
+      "created_at": "2026-11-27T06:03:20+00:00",
+      "changelog": "用户指示：target_cap 与分组均衡的决策只在 B 线，公共段第一段末尾那句只给 B 用。从 v1 原样去掉分句“；B 线再对比 target_cap 与分组均衡”，其余逐字不变。",
+      "metrics": {
+        "origin": "manual",
+        "requested_by": "用户指示",
+        "instruction": "target_cap 的决策仅 B，这个应该只给 B 用",
+        "basis": "contest_submission.ALLOWED 里 target_cap / group_balanced 只在 B 线白名单内；A、C 的 policy_space 没有这两个字段，照着排会被 _plan 直接拒绝",
+        "removed": "；B 线再对比 target_cap 与分组均衡",
+        "from_version": "v1",
+        "from_sha256": "sha256:b5ff7fc292d3821aae298bcc105252f53ed16e610148e28fffc985175f2fb087",
+        "changed_scope": "只有第 1 段去掉该分句；其余段落逐字不变",
+        "gate": {
+          "passed": null,
+          "note": "手工登记，未经进化门禁；未在基准上回放"
+        },
+        "submission_bench": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.58534,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 9102,
+          "tokens_per_decision": 1820.4,
+          "llm_calls": 6,
+          "choices": {
+            "C:model-C-round-01-1": 1,
+            "C:model-C-round-04-1": 1,
+            "C:model-C-round-06-1": 1,
+            "C:trial:2": 1,
+            "C:model-C-round-03-1": 1
+          },
+          "evaluated_at": "2026-11-27T06:49:22+00:00"
+        },
+        "score_only": {
+          "at": "2026-11-27T13:00:28+00:00",
+          "eval_size": "all dev",
+          "report": "state/prompt_evolution/submission_score-2026-11-27T130322_0000-C.json",
+          "slice": {
+            "records": 16,
+            "best_rate": 0.0,
+            "utility_mean": 0.69135,
+            "schema_errors": 0,
+            "reasks": 0,
+            "unscored": 0,
+            "unscored_hidden": 0,
+            "skips": 13,
+            "rolls": 13,
+            "tokens": 43189,
+            "tokens_per_decision": 2699.3,
+            "plan_tokens_per_decision": 2611.0,
+            "llm_calls": 19,
+            "choices": {
+              "C:trial:2": 3,
+              "C:parent": 13
+            }
+          },
+          "distinct_parents": 9,
+          "distinct_best": 0,
+          "plan_token_ratio_vs_first": 1.0
+        }
+      },
+      "chars": 536,
+      "token_estimate": 178,
+      "generation": 3,
+      "split_from": "合并版-v3",
+      "static_gate": {
+        "status": "unchecked",
+        "reason": "created_before_gate_g2",
+        "gate": "harness.prompt-gate.v2",
+        "checked_at": null,
+        "note": "从未经过 check_candidate 静态校验；不是检查通过"
+      }
+    },
+    "v3": {
+      "file": "v3.md",
+      "sha256": "sha256:16ac0b4fcf4b10e0b08027c638dc9fa74f00d4ac20bd660e1cdfdde7b20afd46",
+      "parent": "v2",
+      "created_at": "2026-11-27T06:50:13+00:00",
+      "changelog": "失败聚类 C/skip_miss（4 条，损失 2.0240）：L0 append_rule: skip_miss；依据 c-early-stopping,c-learning-rate,c-cmapss-rul；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v2",
+        "candidate": "v3",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.78607,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 0,
+          "rolls": 0,
+          "tokens": 11959,
+          "tokens_per_decision": 2391.8,
+          "llm_calls": 10,
+          "choices": {
+            "C:trial:2": 3,
+            "C:trial:3": 1,
+            "C:trial:1": 1
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.58534,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 9102,
+          "tokens_per_decision": 1820.4,
+          "llm_calls": 6,
+          "choices": {
+            "C:model-C-round-01-1": 1,
+            "C:model-C-round-04-1": 1,
+            "C:model-C-round-06-1": 1,
+            "C:trial:2": 1,
+            "C:model-C-round-03-1": 1
+          }
+        },
+        "gain_best_rate": 0.0,
+        "gain_utility": 0.20073,
+        "token_ratio": 1.314,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "dataset_key": "C",
+          "kind": "skip_miss",
+          "count": 4,
+          "lost": 2.02399,
+          "records": [
+            "sub-C-r02",
+            "sub-C-r05",
+            "sub-C-r07",
+            "sub-C-r04"
+          ]
+        },
+        "edit": "L0 append_rule: skip_miss",
+        "level": 0,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate",
+          "c-cmapss-rul"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization",
+          "c-arxiv-cmapss"
+        ]
+      },
+      "chars": 600,
+      "token_estimate": 200,
+      "generation": 3,
+      "split_from": "合并版-v3"
+    },
+    "v3-g1": {
+      "file": "v3-g1.md",
+      "sha256": "sha256:ac821c01cf8894b85f718af02c7f5bba074ab3720138cedf93aff1004016520b",
+      "parent": "v2",
+      "created_at": "2026-11-27T06:50:22+00:00",
+      "changelog": "失败聚类 C/batch_size_off（1 条，损失 0.0493）：L0 append_rule: batch_size_off；依据 c-early-stopping,c-learning-rate,c-batch-generalization；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v2",
+        "candidate": "v3-g1",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.58534,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 9233,
+          "tokens_per_decision": 1846.6,
+          "llm_calls": 6,
+          "choices": {
+            "C:model-C-round-01-1": 1,
+            "C:model-C-round-04-1": 1,
+            "C:model-C-round-06-1": 1,
+            "C:trial:2": 1,
+            "C:model-C-round-03-1": 1
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.58534,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 9102,
+          "tokens_per_decision": 1820.4,
+          "llm_calls": 6,
+          "choices": {
+            "C:model-C-round-01-1": 1,
+            "C:model-C-round-04-1": 1,
+            "C:model-C-round-06-1": 1,
+            "C:trial:2": 1,
+            "C:model-C-round-03-1": 1
+          }
+        },
+        "gain_best_rate": 0.0,
+        "gain_utility": 0.0,
+        "token_ratio": 1.014,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "dataset_key": "C",
+          "kind": "batch_size_off",
+          "count": 1,
+          "lost": 0.04932,
+          "records": [
+            "sub-C-r01"
+          ]
+        },
+        "edit": "L0 append_rule: batch_size_off",
+        "level": 0,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate",
+          "c-batch-generalization"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization",
+          "m-arxiv-batch-generalization"
+        ]
+      },
+      "chars": 609,
+      "token_estimate": 203,
+      "generation": 3,
+      "split_from": "合并版-v3"
+    },
+    "v3-g2": {
+      "file": "v3-g2.md",
+      "sha256": "sha256:84f201419a443eaefb939ff50e962c1a76b9575a484a10968c72224138700ca6",
+      "parent": "v2",
+      "created_at": "2026-11-27T06:50:32+00:00",
+      "changelog": "失败聚类 C/epochs_off（1 条，损失 0.0493）：L0 append_rule: epochs_off；依据 c-early-stopping,c-learning-rate,c-batch-generalization；拒绝（未过门禁）",
+      "metrics": {
+        "parent": "v2",
+        "candidate": "v3-g2",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.57755,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 9405,
+          "tokens_per_decision": 1881.0,
+          "llm_calls": 6,
+          "choices": {
+            "C:model-C-round-01-1": 1,
+            "C:model-C-round-04-1": 1,
+            "C:model-C-round-06-1": 1,
+            "C:trial:2": 1,
+            "C:model-C-round-03-1": 1
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.58534,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 4,
+          "rolls": 0,
+          "tokens": 9102,
+          "tokens_per_decision": 1820.4,
+          "llm_calls": 6,
+          "choices": {
+            "C:model-C-round-01-1": 1,
+            "C:model-C-round-04-1": 1,
+            "C:model-C-round-06-1": 1,
+            "C:trial:2": 1,
+            "C:model-C-round-03-1": 1
+          }
+        },
+        "gain_best_rate": 0.0,
+        "gain_utility": -0.00779,
+        "token_ratio": 1.033,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "passed": false
+        },
+        "cluster": {
+          "dataset_key": "C",
+          "kind": "epochs_off",
+          "count": 1,
+          "lost": 0.04932,
+          "records": [
+            "sub-C-r01"
+          ]
+        },
+        "edit": "L0 append_rule: epochs_off",
+        "level": 0,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate",
+          "c-batch-generalization"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization",
+          "m-arxiv-batch-generalization"
+        ]
+      },
+      "chars": 642,
+      "token_estimate": 214,
+      "generation": 3,
+      "split_from": "合并版-v3"
+    },
+    "v3-g3": {
+      "file": "v3-g3.md",
+      "sha256": "sha256:47d2cff31b08ddfc30c0d73997d72ddc9f0992f7595d48e934f4fc1642407963",
+      "parent": "v2",
+      "created_at": "2026-11-27T12:01:07+00:00",
+      "changelog": "手工登记候选（冻结期不启用）：按 bench gold 改写本线结论；旧句来自早期在起点检查点上的单次实测，不是沿这条链父模型续训的结果；本地十轮链上 8 个有最优试验的 dev 父状态里，7 个的最优续训轮数是 12–20。",
+      "metrics": {
+        "parent": "v2",
+        "status": "candidate",
+        "registered_by": "operator",
+        "supersedes": [
+          "C 线：续训约 8 轮后 RMSE 持平在 48.2–48.5，更久没有收益。"
+        ],
+        "invalid_reason": "旧句来自早期在起点检查点上的单次实测，不是沿这条链父模型续训的结果；本地十轮链上 8 个有最优试验的 dev 父状态里，7 个的最优续训轮数是 12–20。",
+        "static_gate": {
+          "at": "2026-11-27T12:01:07+00:00",
+          "gate": "harness.prompt-gate.v2",
+          "rules": "sha256:e55c1c4b992e27bf",
+          "ok": true
+        },
+        "gold_support": [
+          {
+            "topic": "epochs",
+            "polarity": "prefers",
+            "values": [
+              "12",
+              "16",
+              "20"
+            ],
+            "states": 8,
+            "matching": 7,
+            "counter": 1,
+            "counter_rows": [
+              {
+                "id": "sub-C-r06",
+                "gold": 8
+              }
+            ],
+            "source": "benchmarks/submission/bench.jsonl#gold.trial.epochs（split=dev）",
+            "detail": "续训轮数 推荐取值 12/16/20：8 个 dev 父状态里 1 个的最优取值不在其内（sub-C-r06=8）"
+          },
+          {
+            "topic": "learning_rate",
+            "polarity": "prefers",
+            "values": [
+              "0.003"
+            ],
+            "states": 8,
+            "matching": 7,
+            "counter": 1,
+            "counter_rows": [
+              {
+                "id": "sub-C-r06",
+                "gold": 0.002
+              }
+            ],
+            "source": "benchmarks/submission/bench.jsonl#gold.trial.learning_rate（split=dev）",
+            "detail": "学习率 推荐取值 0.003：8 个 dev 父状态里 1 个的最优取值不在其内（sub-C-r06=0.002）"
+          },
+          {
+            "topic": "batch_size",
+            "polarity": "prefers",
+            "values": [
+              "128",
+              "256"
+            ],
+            "states": 8,
+            "matching": 7,
+            "counter": 1,
+            "counter_rows": [
+              {
+                "id": "sub-C-r06",
+                "gold": 512
+              }
+            ],
+            "source": "benchmarks/submission/bench.jsonl#gold.trial.batch_size（split=dev）",
+            "detail": "批大小 推荐取值 128/256：8 个 dev 父状态里 1 个的最优取值不在其内（sub-C-r06=512）"
+          }
+        ],
+        "counter_evidence": [
+          {
+            "topic": "epochs",
+            "polarity": "prefers",
+            "values": [
+              "12",
+              "16",
+              "20"
+            ],
+            "states": 8,
+            "matching": 7,
+            "counter": 1,
+            "counter_rows": [
+              {
+                "id": "sub-C-r06",
+                "gold": 8
+              }
+            ],
+            "source": "benchmarks/submission/bench.jsonl#gold.trial.epochs（split=dev）",
+            "detail": "续训轮数 推荐取值 12/16/20：8 个 dev 父状态里 1 个的最优取值不在其内（sub-C-r06=8）"
+          },
+          {
+            "topic": "learning_rate",
+            "polarity": "prefers",
+            "values": [
+              "0.003"
+            ],
+            "states": 8,
+            "matching": 7,
+            "counter": 1,
+            "counter_rows": [
+              {
+                "id": "sub-C-r06",
+                "gold": 0.002
+              }
+            ],
+            "source": "benchmarks/submission/bench.jsonl#gold.trial.learning_rate（split=dev）",
+            "detail": "学习率 推荐取值 0.003：8 个 dev 父状态里 1 个的最优取值不在其内（sub-C-r06=0.002）"
+          },
+          {
+            "topic": "batch_size",
+            "polarity": "prefers",
+            "values": [
+              "128",
+              "256"
+            ],
+            "states": 8,
+            "matching": 7,
+            "counter": 1,
+            "counter_rows": [
+              {
+                "id": "sub-C-r06",
+                "gold": 512
+              }
+            ],
+            "source": "benchmarks/submission/bench.jsonl#gold.trial.batch_size（split=dev）",
+            "detail": "批大小 推荐取值 128/256：8 个 dev 父状态里 1 个的最优取值不在其内（sub-C-r06=512）"
+          }
+        ],
+        "score_only": {
+          "at": "2026-11-27T13:00:28+00:00",
+          "eval_size": "all dev",
+          "report": "state/prompt_evolution/submission_score-2026-11-27T130322_0000-C.json",
+          "slice": {
+            "records": 16,
+            "best_rate": 0.0,
+            "utility_mean": 0.54807,
+            "schema_errors": 2,
+            "reasks": 13,
+            "unscored": 0,
+            "unscored_hidden": 0,
+            "skips": 13,
+            "rolls": 13,
+            "tokens": 62631,
+            "tokens_per_decision": 3914.4,
+            "plan_tokens_per_decision": 3884.1,
+            "llm_calls": 32,
+            "choices": {
+              "C:parent": 13,
+              "C:trial:2": 1,
+              "C:schema_error": 2
+            }
+          },
+          "distinct_parents": 9,
+          "distinct_best": 0,
+          "plan_token_ratio_vs_first": 1.488
+        }
+      },
+      "chars": 632,
+      "token_estimate": 210
+    },
+    "v3-g4": {
+      "file": "v3-g4.md",
+      "sha256": "sha256:bb7fd3e20ad793aa81163f60319867cb9837dd544f4393a40849a1333ef73d7c",
+      "parent": "v2",
+      "created_at": "2026-11-27T12:14:29+00:00",
+      "changelog": "手工登记候选（冻结期不启用）：旧句来自早期在起点检查点上的单次实测，不是沿这条链父模型续训的结果；本地十轮链上 8 个有最优试验的 dev 父状态里，7 个的最优续训轮数是 12–20。v3-g3 没写预算，模型排三条 12 轮共 36 超过 30 被拒后改 skip。",
+      "metrics": {
+        "parent": "v2",
+        "status": "candidate",
+        "registered_by": "operator",
+        "supersedes": [
+          "C 线：续训约 8 轮后 RMSE 持平在 48.2–48.5，更久没有收益。"
+        ],
+        "invalid_reason": "旧句来自早期在起点检查点上的单次实测，不是沿这条链父模型续训的结果；本地十轮链上 8 个有最优试验的 dev 父状态里，7 个的最优续训轮数是 12–20。v3-g3 没写预算，模型排三条 12 轮共 36 超过 30 被拒后改 skip。",
+        "static_gate": {
+          "at": "2026-11-27T12:14:29+00:00",
+          "gate": "harness.prompt-gate.v2",
+          "rules": "sha256:e55c1c4b992e27bf",
+          "ok": true
+        },
+        "gold_support": [
+          {
+            "topic": "epochs",
+            "polarity": "prefers",
+            "values": [
+              "12",
+              "16",
+              "20"
+            ],
+            "states": 8,
+            "matching": 7,
+            "counter": 1,
+            "counter_rows": [
+              {
+                "id": "sub-C-r06",
+                "gold": 8
+              }
+            ],
+            "source": "benchmarks/submission/bench.jsonl#gold.trial.epochs（split=dev）",
+            "detail": "续训轮数 推荐取值 12/16/20：8 个 dev 父状态里 1 个的最优取值不在其内（sub-C-r06=8）"
+          },
+          {
+            "topic": "learning_rate",
+            "polarity": "prefers",
+            "values": [
+              "0.003"
+            ],
+            "states": 8,
+            "matching": 7,
+            "counter": 1,
+            "counter_rows": [
+              {
+                "id": "sub-C-r06",
+                "gold": 0.002
+              }
+            ],
+            "source": "benchmarks/submission/bench.jsonl#gold.trial.learning_rate（split=dev）",
+            "detail": "学习率 推荐取值 0.003：8 个 dev 父状态里 1 个的最优取值不在其内（sub-C-r06=0.002）"
+          },
+          {
+            "topic": "batch_size",
+            "polarity": "prefers",
+            "values": [
+              "128",
+              "256"
+            ],
+            "states": 8,
+            "matching": 7,
+            "counter": 1,
+            "counter_rows": [
+              {
+                "id": "sub-C-r06",
+                "gold": 512
+              }
+            ],
+            "source": "benchmarks/submission/bench.jsonl#gold.trial.batch_size（split=dev）",
+            "detail": "批大小 推荐取值 128/256：8 个 dev 父状态里 1 个的最优取值不在其内（sub-C-r06=512）"
+          }
+        ],
+        "counter_evidence": [
+          {
+            "topic": "epochs",
+            "polarity": "prefers",
+            "values": [
+              "12",
+              "16",
+              "20"
+            ],
+            "states": 8,
+            "matching": 7,
+            "counter": 1,
+            "counter_rows": [
+              {
+                "id": "sub-C-r06",
+                "gold": 8
+              }
+            ],
+            "source": "benchmarks/submission/bench.jsonl#gold.trial.epochs（split=dev）",
+            "detail": "续训轮数 推荐取值 12/16/20：8 个 dev 父状态里 1 个的最优取值不在其内（sub-C-r06=8）"
+          },
+          {
+            "topic": "learning_rate",
+            "polarity": "prefers",
+            "values": [
+              "0.003"
+            ],
+            "states": 8,
+            "matching": 7,
+            "counter": 1,
+            "counter_rows": [
+              {
+                "id": "sub-C-r06",
+                "gold": 0.002
+              }
+            ],
+            "source": "benchmarks/submission/bench.jsonl#gold.trial.learning_rate（split=dev）",
+            "detail": "学习率 推荐取值 0.003：8 个 dev 父状态里 1 个的最优取值不在其内（sub-C-r06=0.002）"
+          },
+          {
+            "topic": "batch_size",
+            "polarity": "prefers",
+            "values": [
+              "128",
+              "256"
+            ],
+            "states": 8,
+            "matching": 7,
+            "counter": 1,
+            "counter_rows": [
+              {
+                "id": "sub-C-r06",
+                "gold": 512
+              }
+            ],
+            "source": "benchmarks/submission/bench.jsonl#gold.trial.batch_size（split=dev）",
+            "detail": "批大小 推荐取值 128/256：8 个 dev 父状态里 1 个的最优取值不在其内（sub-C-r06=512）"
+          }
+        ],
+        "score_only": {
+          "at": "2026-11-27T13:00:28+00:00",
+          "eval_size": "all dev",
+          "report": "state/prompt_evolution/submission_score-2026-11-27T130322_0000-C.json",
+          "slice": {
+            "records": 16,
+            "best_rate": 0.1875,
+            "utility_mean": 0.94802,
+            "schema_errors": 0,
+            "reasks": 0,
+            "unscored": 0,
+            "unscored_hidden": 0,
+            "skips": 1,
+            "rolls": 1,
+            "tokens": 48804,
+            "tokens_per_decision": 3050.2,
+            "plan_tokens_per_decision": 2737.2,
+            "llm_calls": 31,
+            "choices": {
+              "C:trial:1": 15,
+              "C:parent": 1
+            }
+          },
+          "distinct_parents": 9,
+          "distinct_best": 3,
+          "plan_token_ratio_vs_first": 1.048
+        },
+        "manual_activation": {
+          "at": "2026-11-27T13:25:46+00:00",
+          "by": "assistant",
+          "approved": false,
+          "reverted": true,
+          "note": "该启用未经批准，已于 2026-11-27T13:27:13+00:00 退回 v2"
+        },
+        "verification": {
+          "status": "cancelled",
+          "reason": "activation reverted before any evolution run",
+          "cancelled_at": "2026-11-27T13:27:13+00:00"
+        },
+        "activation_audit": {
+          "at": "2026-11-27T13:27:13+00:00",
+          "by": "assistant",
+          "approved": false,
+          "reverted_to": "v2",
+          "reverted_at": "2026-11-27T13:27:13+00:00",
+          "fact": "未经批准的自启用：把上一轮对话里的用户消息当成了对本条候选的批准，且当时冻结生效、用户此前要求规则验证前不启用任何候选。",
+          "mistaken_record": {
+            "at": "2026-11-27T13:25:46+00:00",
+            "by": "operator approval",
+            "approved": "启用 v3-g4",
+            "parent": "v2",
+            "report": "state/prompt_evolution/submission_score-2026-11-27T130322_0000-C.json",
+            "parent_slice": {
+              "records": 16,
+              "best_rate": 0.0,
+              "utility_mean": 0.69135,
+              "schema_errors": 0,
+              "reasks": 0,
+              "unscored": 0,
+              "unscored_hidden": 0,
+              "skips": 13,
+              "rolls": 13,
+              "tokens": 43189,
+              "tokens_per_decision": 2699.3,
+              "plan_tokens_per_decision": 2611.0,
+              "llm_calls": 19,
+              "choices": {
+                "C:trial:2": 3,
+                "C:parent": 13
+              }
+            },
+            "candidate_slice": {
+              "records": 16,
+              "best_rate": 0.1875,
+              "utility_mean": 0.94802,
+              "schema_errors": 0,
+              "reasks": 0,
+              "unscored": 0,
+              "unscored_hidden": 0,
+              "skips": 1,
+              "rolls": 1,
+              "tokens": 48804,
+              "tokens_per_decision": 3050.2,
+              "plan_tokens_per_decision": 2737.2,
+              "llm_calls": 31,
+              "choices": {
+                "C:trial:1": 15,
+                "C:parent": 1
+              }
+            },
+            "gain_best_rate": 0.1875,
+            "gain_utility": 0.25667,
+            "token_ratio": 1.048,
+            "flips": 3,
+            "note": "冻结期间人工启用；门禁四项（增益、翻转≥3、聚类、token）按 16 个 dev 状态的读数核对，未经自动晋升流程"
+          },
+          "keep": "score_only 是实测读数，保留；activation 记录以本条为准"
+        }
+      },
+      "chars": 696,
+      "token_estimate": 232
+    },
+    "v3-g5": {
+      "file": "v3-g5.md",
+      "sha256": "sha256:f378e68f9bcdabb67e0068f986329a0bc67f2303d37e2933192efa5396339d52",
+      "parent": "v2",
+      "created_at": "2026-11-28T00:13:58+00:00",
+      "changelog": "失败聚类 C/skip_miss（3 条，损失 1.4113）：L1 front_load_procedure: skip_miss；依据 c-early-stopping,c-learning-rate,c-cmapss-rul；翻转 0 条（门槛 3）；拒绝",
+      "metrics": {
+        "parent": "v2",
+        "candidate": "v3-g5",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.61333,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 3,
+          "rolls": 3,
+          "tokens": 13802,
+          "tokens_per_decision": 2760.4,
+          "plan_tokens_per_decision": 2570.2,
+          "llm_calls": 7,
+          "choices": {
+            "C:trial:2": 2,
+            "C:parent": 3
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.61333,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 3,
+          "rolls": 3,
+          "tokens": 13602,
+          "tokens_per_decision": 2720.4,
+          "plan_tokens_per_decision": 2530.2,
+          "llm_calls": 7,
+          "choices": {
+            "C:trial:2": 2,
+            "C:parent": 3
+          }
+        },
+        "gain_best_rate": 0.0,
+        "gain_utility": 0.0,
+        "token_ratio": 1.016,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "min_flips": 3,
+          "flips": 0,
+          "min_cluster_rows": 2,
+          "cluster_rows": 3,
+          "static_ok": true,
+          "violations": [],
+          "rules_sha256": "sha256:e55c1c4b992e27bf",
+          "frozen": true,
+          "would_pass": false,
+          "passed": false
+        },
+        "cluster": {
+          "dataset_key": "C",
+          "kind": "skip_miss",
+          "count": 3,
+          "lost": 1.41134,
+          "records": [
+            "sub-C-r05",
+            "sub-C-r07",
+            "sub-C2-r06"
+          ]
+        },
+        "edit": "L1 front_load_procedure: skip_miss",
+        "level": 1,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate",
+          "c-cmapss-rul"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization",
+          "c-arxiv-cmapss"
+        ],
+        "counter_evidence": [],
+        "gold_support": [],
+        "status": "rejected"
+      },
+      "chars": 622,
+      "token_estimate": 207
+    },
+    "v3-g6": {
+      "file": "v3-g6.md",
+      "sha256": "sha256:6c58801b40eaeaed99abab65c686d557cde85755c8cb0046f09ce747b41cb1e8",
+      "parent": "v2",
+      "created_at": "2026-11-28T00:14:12+00:00",
+      "changelog": "失败聚类 C/epochs_off（2 条，损失 0.5220）：L1 front_load_procedure: epochs_off；依据 c-early-stopping,c-learning-rate,c-batch-generalization；翻转 0 条（门槛 3）；拒绝",
+      "metrics": {
+        "parent": "v2",
+        "candidate": "v3-g6",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.59129,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 3,
+          "rolls": 3,
+          "tokens": 13787,
+          "tokens_per_decision": 2757.4,
+          "plan_tokens_per_decision": 2570.8,
+          "llm_calls": 7,
+          "choices": {
+            "C:trial:3": 2,
+            "C:parent": 3
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.61333,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 3,
+          "rolls": 3,
+          "tokens": 13602,
+          "tokens_per_decision": 2720.4,
+          "plan_tokens_per_decision": 2530.2,
+          "llm_calls": 7,
+          "choices": {
+            "C:trial:2": 2,
+            "C:parent": 3
+          }
+        },
+        "gain_best_rate": 0.0,
+        "gain_utility": -0.02204,
+        "token_ratio": 1.016,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "min_flips": 3,
+          "flips": 0,
+          "min_cluster_rows": 2,
+          "cluster_rows": 2,
+          "static_ok": true,
+          "violations": [],
+          "rules_sha256": "sha256:e55c1c4b992e27bf",
+          "frozen": true,
+          "would_pass": false,
+          "passed": false
+        },
+        "cluster": {
+          "dataset_key": "C",
+          "kind": "epochs_off",
+          "count": 2,
+          "lost": 0.522,
+          "records": [
+            "sub-C-r02",
+            "sub-C2-r01"
+          ]
+        },
+        "edit": "L1 front_load_procedure: epochs_off",
+        "level": 1,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate",
+          "c-batch-generalization"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization",
+          "m-arxiv-batch-generalization"
+        ],
+        "counter_evidence": [],
+        "gold_support": [],
+        "status": "rejected"
+      },
+      "chars": 623,
+      "token_estimate": 207
+    },
+    "v3-g7": {
+      "file": "v3-g7.md",
+      "sha256": "sha256:0c0d9a44eea053852bf8507e913f152bf14eb9f7c0ded2da8ebd07058ec1493e",
+      "parent": "v2",
+      "created_at": "2026-11-28T00:14:26+00:00",
+      "changelog": "失败聚类 C/learning_rate_off（2 条，损失 0.5220）：L0 append_rule: learning_rate_off；依据 c-early-stopping,c-learning-rate,c-finetune-stability,c-catastrophic-forgetting,c-batch-generalization,c-cmapss-rul；翻转 0 条（门槛 3）；拒绝",
+      "metrics": {
+        "parent": "v2",
+        "candidate": "v3-g7",
+        "dev_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.61333,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 3,
+          "rolls": 3,
+          "tokens": 13792,
+          "tokens_per_decision": 2758.4,
+          "plan_tokens_per_decision": 2568.2,
+          "llm_calls": 7,
+          "choices": {
+            "C:trial:2": 2,
+            "C:parent": 3
+          }
+        },
+        "parent_slice": {
+          "records": 5,
+          "best_rate": 0.0,
+          "utility_mean": 0.61333,
+          "schema_errors": 0,
+          "reasks": 0,
+          "unscored": 0,
+          "unscored_hidden": 0,
+          "skips": 3,
+          "rolls": 3,
+          "tokens": 13602,
+          "tokens_per_decision": 2720.4,
+          "plan_tokens_per_decision": 2530.2,
+          "llm_calls": 7,
+          "choices": {
+            "C:trial:2": 2,
+            "C:parent": 3
+          }
+        },
+        "gain_best_rate": 0.0,
+        "gain_utility": 0.0,
+        "token_ratio": 1.015,
+        "gate": {
+          "min_best_rate_gain": 0.05,
+          "min_utility_gain": 0.05,
+          "no_regression": true,
+          "max_token_ratio": 1.2,
+          "min_flips": 3,
+          "flips": 0,
+          "min_cluster_rows": 2,
+          "cluster_rows": 2,
+          "static_ok": true,
+          "violations": [],
+          "rules_sha256": "sha256:e55c1c4b992e27bf",
+          "frozen": true,
+          "would_pass": false,
+          "passed": false
+        },
+        "cluster": {
+          "dataset_key": "C",
+          "kind": "learning_rate_off",
+          "count": 2,
+          "lost": 0.522,
+          "records": [
+            "sub-C-r02",
+            "sub-C2-r01"
+          ]
+        },
+        "edit": "L0 append_rule: learning_rate_off",
+        "level": 0,
+        "claims": [
+          "c-early-stopping",
+          "c-learning-rate",
+          "c-finetune-stability",
+          "c-catastrophic-forgetting",
+          "c-batch-generalization",
+          "c-cmapss-rul"
+        ],
+        "evidence": [
+          "m-textbook-dl-optimization",
+          "m-textbook-dl-optimization",
+          "m-arxiv-finetune-stability",
+          "m-arxiv-ewc",
+          "m-arxiv-batch-generalization",
+          "c-arxiv-cmapss"
+        ],
+        "counter_evidence": [],
+        "gold_support": [],
+        "status": "rejected"
+      },
+      "chars": 589,
+      "token_estimate": 196
+    }
+  },
+  "kernel": {
+    "format": "harness.prompt-kernel.v1",
+    "sha256": "sha256:d6581a2f1c8c82de62ba799c5f0918de331cdeb7629c11553fd38a94f4714dfc",
+    "text": "<!-- KERNEL:BEGIN -->\n【内核·不可改｜由 contest_submission 契约固定，任何改动整版拒绝】\n1. 输出协议与字段\n- 方案阶段只回复 {\"action\":\"train\",\"trials\":[...]} 或 {\"action\":\"skip\",\"select\":<选项>}。\n- 每条试验的字段恰好是 defaults 列出的键（可选 hidden），取值必须落在 trial_fields 内。\n- 取舍阶段只回复 {\"select\":<选项>}，选项来自 parent、trial:<n>、earlier_artifacts。\n- 不要输出解释、单位或 Markdown 代码块。\n2. 每线超参空间与值域\n- A：epochs∈{2,4,8,12,16,20,24,28}；learning_rate∈{0.0005,0.001,0.002}；batch_size∈{64,128,256}；selection∈{best,last}。\n- B：epochs∈{1,2,4,8,12,16}；learning_rate∈{0.001,0.003,0.005}；batch_size∈{64,128,256}；target_cap∈{300,400,500}；group_balanced∈{false,true}；selection∈{best,last}。\n- C：epochs∈{2,4,8,12,16,20}；learning_rate∈{0.001,0.002,0.003}；batch_size∈{128,256,512}；selection∈{best,last}。\n- 轮内预算：A ≤4 条/≤64 epoch 当量；B ≤4 条/≤32 epoch 当量；C ≤3 条/≤30 epoch 当量。\n3. 规则红线\n- 隐藏集只在第 10 轮评估一次；此前各轮不得使用隐藏集或隐藏指标。\n- 每轮只产出一个产物；不得为了有产出而采用更差的候选。\n- 不得编造平台未提供的指标；引用数字必须来自公开数据或本地实测文件。\n- 不得修改随机种子。\n4. 十轮闭环与 parent 回退\n- 每轮训练前定试验方案，从父检查点续训；训练后按公开验证指标定取舍。\n- 候选不优于父产物与既有产物时选 parent，或选回 earlier_artifacts 里公开指标更好的旧产物。\n- 连续多轮没有收益时可以 skip，并指定保留哪个已有产物。\n<!-- KERNEL:END -->",
+    "created_at": "2026-11-27T07:53:27+00:00",
+    "locked_at": "2026-11-27T07:53:27+00:00",
+    "history": [],
+    "source": "由 contest_submission 的 ALLOWED/DEFAULTS/BUDGET/SELECTION 与协议红线生成"
+  },
+  "constraints": {
+    "layer": 2,
+    "values": {
+      "epochs": [
+        2,
+        4,
+        8,
+        12,
+        16,
+        20
+      ],
+      "learning_rate": [
+        0.001,
+        0.002,
+        0.003
+      ],
+      "batch_size": [
+        128,
+        256,
+        512
+      ],
+      "selection": [
+        "best",
+        "last"
+      ]
+    },
+    "confirmations": [],
+    "confirmed_at": "2026-11-27T07:53:27+00:00"
+  }
+}

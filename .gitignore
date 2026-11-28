@@ -1,0 +1,25 @@
+# 运行时状态与产物 —— 回滚用 alias 切换，不靠 git
+state/
+artifacts/
+data/
+logs/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# MLflow / 实验记录
+mlruns/
+*.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# 大体积原始数据集（根目录级别，不在 harness/ 内）
+# 如需版本化，按需单独加入

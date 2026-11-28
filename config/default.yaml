@@ -1,0 +1,175 @@
+# 工业模型自进化 Harness 配置
+# 路径均相对项目根目录；也可用环境变量 HARNESS_ROOT 覆盖根目录。
+# 阈值默认值继承老代 G1-G4 管线（zhixun-engine/config.json、
+# _harness_tools_20261113/docs/tool_layer_interface.md），经验证有效。
+# 证据见 D:\智能比赛\2026-11-25\handoff-bundle\03_experience.md §2。
+
+target: label
+id_column: sample_id
+positive_label: 1
+
+paths:
+  data_dir: data
+  state_dir: state
+  artifact_dir: artifacts
+  registry_dir: state/registry
+  record_path: state/experiments.jsonl
+  budget_path: state/budget.jsonl
+  policy_path: state/policy.json
+  lessons_dir: state/lessons
+  evolve_path: state/evolve.json
+  tree_path: state/solution_tree.json
+  reference_csv: data/reference.csv
+  stream_glob: stream_*.csv
+
+llm:
+  # auto: 有 base_url 就尝试；连不上自动降级为规则+检索模式，不阻塞闭环
+  # pytrio: 比赛模式 —— 只调 PyTRIO 官方千问（Qwen/Qwen3.8-27B），Key 读 PYTRIO_API_KEY
+  mode: auto
+  base_url: http://127.0.0.1:8000/v1   # vLLM 起的 OpenAI 兼容端点
+  api_key: EMPTY
+  model: qwen3-27b                    # 或 PyTRIO 训练得到的模型名
+  temperature: 0.0
+  max_tokens: 768
+  timeout_s: 120
+  # === PyTRIO 官方千问（比赛唯一允许的外部模型） ===
+  pytrio_model: Qwen/Qwen3.8-27B
+  pytrio_base_url: ""                 # 空 = SDK 默认 https://pytrio.com
+  pytrio_api_key_env: PYTRIO_API_KEY  # 只从环境变量读，不落盘
+  pytrio_seed: 42
+
+budget:
+  # 客观分核心：单位增益的算力 / Token / 标注消耗
+  max_gpu_minutes: 180.0
+  max_tokens: 2000000
+  max_annotations: 8000
+  gpu_min_per_train_second: 0.0166667   # CPU 墙钟秒 -> GPU 分钟折算
+  token_cost_weight: 0.000001
+  annotation_cost_weight: 0.02
+  # === 继承老代账本口径（03 §3） ===
+  eval_labels_free: true                # 评估标签不记账
+  # 记账时点：训练轮次在训练发生时扣（被拒也扣）；标注/槽位在过 gate.min_gain 后记账，
+  # 之后被静态锚/回滚保护/抗遗忘拒也不退 —— 这条直接从 tool_layer_interface.md:59-60 抄
+
+drift:
+  # === 老代双路联合判据（03 §2.1 + G4 detectors.py） ===
+  # 结构路：MMD² (psi) 与 Hotelling T² (bbsd_domain)
+  mmd_z_threshold: 3.0                  # 样本 ≥600 时结构报警
+  ks_alpha: 0.05                        # 边际路显著性（老代 0.05，我们之前 0.01 → 统一为 0.05）
+  ks_effect_min: 0.1                    # KS 效应量下限，防大样本必显著
+  tier_bounds: [1.0, 3.0]               # observe / incremental / full 分档阈值（数字定档，LLM 只解释）
+  psi_top_k: 0                          # 高维筛选，默认关
+  # 我们自己的漂移统计量也保留，作为"旧路"对照
+  psi_warn: 0.10
+  psi_crit: 0.25
+  label_rate_warn: 0.05
+  label_rate_crit: 0.12
+  perf_drop_warn: 0.03
+  perf_drop_crit: 0.08
+  min_eval_samples: 100
+  residual_factor: 3.0                  # 残差报警倍数（老代 config.json）
+  window_size: 600                      # 参考窗
+
+# === 数据体检分档（03 §2.4，tool_layer_interface.md:62-76） ===
+# 档位由数字定，不由 LLM 定；LLM 只解释。
+data_health:
+  # T0: 每折<25 或正例≤2 → 只跑模型层
+  degenerate_min_rows_per_fold: 25
+  degenerate_min_positives: 2
+  # T1: 决策点 <650 → 只跑模型层（650 点才能识别 0.0116/段）
+  unpowered_decision_points: 650
+  # T2: 650-2500 → 策略层允许，只做方向性结论
+  limited_decision_points: 2500
+  # T3: ≥2500 → 可讨论 0.01/段（外推）
+  # === 老代 fd001 60 批实测：强行上策略从 32.87 退化到 42.67 ===
+  # → 体检必须前置，否则数据不足时策略层反而变差
+
+gate:
+  # 上线闸门：近端增益下限 + 配对显著性 + 参考分布防遗忘护栏
+  # === 继承老代 8 道闸门（03 §2.3） ===
+  # G1 槽位（我们用 budget.max_gpu_minutes 等价）
+  # G2 标注 ≥30（accept_min）
+  accept_min: 30
+  accept_ratio: 0.2                     # 验收集比例（老代 0.2）
+  # G3 留出（holdout，我们 loop 里切 70/30）
+  # G4 验收有效性
+  # G5 最小增益（min_relative_gain = 0.03）
+  min_gain: 0.03
+  # G6 静态锚：不劣于冻结 baseline × (1 + 0.05)
+  static_margin: 0.05
+  # G7 回滚保护：新模型不劣于旧模型 20%
+  rollback_patience: 2
+  rollback_drop: 0.05                   # 即 20% 劣化阈值
+  # G8 抗遗忘（默认关，03 §2.3）
+  anti_forgetting_enabled: false
+  # 我们自己的配套参数
+  max_regression: 0.01
+  guard_max_drop: 0.10
+  bootstrap_n: 200
+  alpha: 0.05
+  # === 概念漂移弃旧 / 协变量漂移保留（03 §2） ===
+  clean_keep_ratio_covariate: 0.7
+  clean_keep_ratio_concept: 0.0
+  # === 稳定期抑制（APD，老代 config.json） ===
+  apd_k: 8
+  apd_max_suppress: 6
+  apd_stable_z: 2.0
+  # === 软配额（老代 config.json） ===
+  soft_quota_incremental_ratio: 0.6
+  soft_quota_floor: 120
+
+loop:
+  cycles: 4
+  candidates_per_cycle: 4
+  max_train_seconds: 600
+  seed: 7
+  policy_every_n_cycles: 2
+  policy_improve_eps: 0.01
+  stream_batch_size: 800
+  force_retrain_every: 3
+  # === 继承老代三臂适应强度（G4 train_mlp.py） ===
+  arm_strength:
+    A: 1.0                              # 全网络续训，检测到漂移
+    B: 0.5                              # 全网络续训 ×0.5，分组/顺序漂移
+    C: 0.0                              # 只解输出层，未见稳定漂移
+  # === 悲观界系数（G4 train_round.py 默认 1.0） ===
+  pessimism_k: 1.0
+
+mlflow_enabled: false
+mlflow_tracking_uri: file:./state/mlruns
+
+# === 策略层搜索后端（OpenEvolve：MAP-Elites × 岛屿种群） ===
+evolve:
+  enabled: true
+  num_islands: 3
+  bins: 5                    # 每个特征维度分箱数
+  archive_size: 12           # 精英 archive 容量
+  exploration_ratio: 0.5     # 岛内加权采样
+  exploitation_ratio: 0.3    # archive 利用
+  migration_interval: 4      # 每 N 代做一次岛屿迁移
+
+# === 经验库（Kapso：lesson bank + 置信度 + 适用边界） ===
+lessons:
+  enabled: true
+  harness_coord: industrial  # 任务坐标，用于卡片 scope 过滤
+  inject_top_k: 2            # 每轮注入候选生成的卡片数
+
+# === 第三方能力（装了就用真库；未装自动降级并在记录里标注） ===
+integrations:
+  cross_check_drift: true    # Evidently + alibi-detect（+ NannyML 有概率列时）
+  evidently: true
+  nannyml: true
+  alibi: true
+  langfuse: false            # 需要 LANGFUSE_PUBLIC_KEY/SECRET_KEY
+  inspect_eval: false        # 每轮跑 inspect_ai 会拖慢闭环，默认只手动跑
+  dvc: false                 # 需要先在 git 仓库里 dvc init
+  finetune: false            # LlamaFactory 训练需要 GPU，默认只生成配置
+
+# 策略层可变字段白名单；不在列表中的配置一律不可自我修改
+policy_mutable:
+  - explore_ratio
+  - feature_frac
+  - recency_weight
+  - drift_sensitivity
+  - train_window
+  - prompt_style

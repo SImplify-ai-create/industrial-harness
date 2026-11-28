@@ -1,0 +1,77 @@
+{
+  "format": "harness.prompt-sources.v1",
+  "channel": "submission",
+  "note": "官方提交提示词（prompts/submission）的专业依据登记表。每条 claim 必须能落到本地 corpus 的具体来源，并用 must_contain 关键词离线校验；used_in 指向已采纳的提示词版本时，还要求该版本在提交反事实基准上过门禁。",
+  "claims": [
+    {
+      "id": "c-early-stopping",
+      "claim": "模型选择应依据验证集并配合早停，避免用末轮参数覆盖已验证的最优点。",
+      "rule": "轮内取验证最优的 epoch；续训轮数不是越大越好，方案里要对比不同轮数。",
+      "corpus_source": "m-textbook-dl-optimization",
+      "must_contain": [
+        "early stopping"
+      ],
+      "used_in": null
+    },
+    {
+      "id": "c-learning-rate",
+      "claim": "小批量训练需要较小的学习率来保持稳定；学习率决定单步更新幅度。",
+      "rule": "从父检查点续训时，验证指标已饱和的父模型应选 allowed 内较小的学习率。",
+      "corpus_source": "m-textbook-dl-optimization",
+      "must_contain": [
+        "learning rate"
+      ],
+      "used_in": null
+    },
+    {
+      "id": "c-finetune-stability",
+      "claim": "持续微调存在稳定性与灾难性遗忘问题，微调步长与轮数过大会偏离已验证的参数。",
+      "rule": "续训以小幅为宜；没有明确收益依据时不要同时放大学习率与轮数。",
+      "corpus_source": "m-arxiv-finetune-stability",
+      "must_contain": [
+        "fine-tuning"
+      ],
+      "used_in": null
+    },
+    {
+      "id": "c-catastrophic-forgetting",
+      "claim": "持续微调会带来灾难性遗忘，需要限制重要参数的改动幅度。",
+      "rule": "取舍阶段：本轮候选都不优于父产物时选 parent 回滚。",
+      "corpus_source": "m-arxiv-ewc",
+      "must_contain": [
+        "catastrophic forgetting"
+      ],
+      "used_in": null
+    },
+    {
+      "id": "c-batch-generalization",
+      "claim": "批大小影响泛化间隙，典型取值是 32 到 256 的 2 的幂。",
+      "rule": "batch_size 保持本线默认档位，不为凑组合而改动。",
+      "corpus_source": "m-arxiv-batch-generalization",
+      "must_contain": [
+        "batch size"
+      ],
+      "used_in": null
+    },
+    {
+      "id": "c-cmapss-rul",
+      "claim": "涡扇发动机剩余寿命回归的目标分布右偏，长寿命样本主导均方误差。",
+      "rule": "C 线续训时以较小学习率抑制长寿命样本的主导作用。",
+      "corpus_source": "c-arxiv-cmapss",
+      "must_contain": [
+        "remaining useful life"
+      ],
+      "used_in": null
+    },
+    {
+      "id": "c-bearing-rul",
+      "claim": "轴承剩余寿命预测中退化阶段样本稀少，训练目标需要截顶或重加权。",
+      "rule": "B 线按公开目标分布选择 target_cap，截顶过大会让长寿命样本主导损失。",
+      "corpus_source": "b-arxiv-bearing-rul",
+      "must_contain": [
+        "remaining useful life"
+      ],
+      "used_in": null
+    }
+  ]
+}

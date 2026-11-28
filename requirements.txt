@@ -1,0 +1,31 @@
+# 官方协议与 A/B/C NumPy 基线（必需）
+# contest-harness 不在 PyPI 上：本地用「py -m pip install ..\contest-harness-sdk-1.0.5」装官方 tarball 解包版，镜像内由 Dockerfile 安装
+numpy>=1.26
+
+# 旧 CSV 开发闭环依赖
+pandas>=2.2
+scikit-learn>=1.4
+scipy>=1.11
+PyYAML>=6.0
+joblib>=1.3
+
+# 实验优化（多目标 + pruning）
+optuna>=3.6
+
+# 漂移监测（真实接入，未装则降级）
+evidently>=0.4
+nannyml>=0.11
+alibi-detect>=0.11          # 无 TF/Torch 后端时自动退到等价 NumPy MMD
+
+# 实验记录 / 注册表 / 回滚 / trace
+mlflow>=2.12
+langfuse>=2.0
+
+# 标准化 eval
+inspect-ai>=0.3
+
+# 数据与流水线版本
+dvc>=3.0
+
+# 模型层自迭代（可选，需 GPU；只生成配置时无需安装）
+# llamafactory>=0.9
