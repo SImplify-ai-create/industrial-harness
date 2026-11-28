@@ -245,6 +245,59 @@ class OfficialSubmissionTests(unittest.TestCase):
                 self.assertTrue(seen[1][1]["content"].strip())          # assistant content 非空
                 self.assertIn("(上一条回复为空)", seen[1][1]["content"])
 
+    def test_degenerate_model_replies_fall_back_to_parent_instead_of_crashing(self):
+        """平台回退保险：模型整轮只回退化文本（空/解释性文字）时，本轮回退保留父产物并完成闭环，
+        不再像试运行 47f4d3e9 那样在两次重问后 ValueError 崩溃退出。"""
+        key = "C"
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            train, validation = write_public(root, key)
+            parent = root / "parent"
+            train_run(key, train, validation, parent, epochs=1)
+            work = root / "work"
+            wrapper = root / "windows_test_submission.py"
+            wrapper.write_text(
+                "import os\nfrom pathlib import Path\nfrom contest_harness.round import ParentView\n"
+                "_original_path = ParentView.path\n"
+                "def _path(self, relative, root=None):\n"
+                "    root = Path(os.environ['TEST_PARENT']) if root is None else root\n"
+                "    return _original_path(self, relative, root)\n"
+                "ParentView.path = _path\n"
+                "from contest_submission import TASKS, train, predict\n", encoding="utf-8")
+            env = os.environ.copy()
+            env.update(PYTHONPATH=os.pathsep.join((str(root), str(ROOT), str(SDK_ROOT))),
+                       CONTEST_SUBMISSION="windows_test_submission", CONTEST_WORK=str(work),
+                       TEST_PARENT=str(parent), PYTHONDONTWRITEBYTECODE="1")
+            process = subprocess.Popen([sys.executable, str(ROOT / "harness.py"), "train"], cwd=ROOT, env=env,
+                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            calls = []
+
+            def degenerate_reply(messages, options):
+                request = json.loads(messages[1]["content"])
+                calls.append(request["phase"])
+                return {"request_id": "call-degenerate-%d" % len(calls),
+                        "id": "chatcmpl-test",
+                        "choices": [{"message": {"role": "assistant", "content": "oops"}}]}
+            host = Host(parent_frame(key, train, validation, parent), degenerate_reply)
+            thread = host.serve(process)
+            stderr = process.stderr.read()
+            code = process.wait(timeout=60)
+            thread.join(timeout=5)
+            self.assertIsNone(host.failure, host.failure)
+            self.assertEqual(code, 0, stderr)
+            self.assertEqual(calls, ["plan", "plan"])                    # 只重问一次，仍不合约就回退
+            self.assertEqual(host.record["selected_artifact_id"], "parent-C")
+            configuration = host.record["configuration"]
+            self.assertEqual(configuration["action"], "skip")
+            self.assertEqual(configuration["decision_status"], "model_reply_invalid_fallback")
+            self.assertEqual(configuration["selection"]["status"], "agent_rollback")
+            self.assertEqual(host.record["model_call_ids"], ["call-degenerate-1", "call-degenerate-2"])
+            ledger = [json.loads(line) for line in (work / "state" / "experiments.jsonl").read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(ledger), 1)
+            self.assertEqual((ledger[0]["agent_select"], ledger[0]["decision_status"]), ("parent", "model_reply_invalid_fallback"))
+            self.assertEqual(ledger[0]["model_reply_excerpt"], "oops")
+            self.assertEqual(ledger[0]["model_call_ids"], ["call-degenerate-1", "call-degenerate-2"])
+
     def test_submission_prompt_comes_from_verified_active_registry(self):
         # 三线各一份注册表：评测机给出 A/B/C 分类后，各线只读自己目录下的 active 提示词
         seen = set()

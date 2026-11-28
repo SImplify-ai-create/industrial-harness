@@ -403,8 +403,16 @@ def _select_request(*, key, round_index, metric, direction, parent_id, parent_me
     }
 
 
+class ReplyInvalid(ValueError):
+    """模型回复重问后仍不合约：携带全部回执，供调用方回退时引用真实模型调用（不丢 call_id）。"""
+
+    def __init__(self, error, receipts):
+        super().__init__(str(error))
+        self.receipts = list(receipts)
+
+
 def _ask_validated(model_call, request, validate, max_tokens):
-    """问一次并校验回复；不合约时把报错附在对话后重问一次，仍不合约就抛出。不补默认值。
+    """问一次并校验回复；不合约时把报错附在对话后重问一次，仍不合约就抛 ReplyInvalid（带全部回执）。
 
     model_call(messages, max_tokens, temperature) 返回带 text 的回执。返回 (全部回执, 校验结果)。
     """
@@ -421,7 +429,7 @@ def _ask_validated(model_call, request, validate, max_tokens):
             return receipts, validate(receipt.text)
         except ValueError as error:
             if attempt == 2:
-                raise
+                raise ReplyInvalid(error, receipts) from error
             # 网关兼容：OpenAI 兼容接口把 content 为空且无 tool_calls 的 assistant 消息发回会 400
             # （message content is required）。模型退化回复空文本时给占位符，保持
             # user/assistant/user 交替且 content 非空；非空回复仍原样回传供模型纠错。
@@ -544,12 +552,19 @@ def train(rnd):
         return _ask_validated(rnd.model, request, validate, min(512, rnd.max_output_tokens))
 
     # 第一次调用：训练之前定方案（跳过，或本轮要试哪几组配置）。
-    plan_receipts, plan = ask(_plan_request(
-        prompt["text"], key=key, round_index=rnd.round_index, task=task, metric=metric, direction=direction,
-        parent=parent, parent_id=parent_id, public_data=data_summary, platform_parent_metric=platform_parent_metric,
-        parent_metric=parent_metric, earlier=earlier, history_brief=history_brief,
-        reference_notes=reference_notes, ledger_outcomes=ledger_outcomes),
-        lambda text: _plan(text, key, parent, ["parent"] + earlier))
+    # 退化回复保险：两次不合约不再让整轮崩溃（平台模型曾整轮只回空文本，见试运行 47f4d3e9），
+    # 本轮回退保留父产物、回复原文记入账本，下一轮照常再试；重试语义不因此改变。
+    degenerate = None
+    try:
+        plan_receipts, plan = ask(_plan_request(
+            prompt["text"], key=key, round_index=rnd.round_index, task=task, metric=metric, direction=direction,
+            parent=parent, parent_id=parent_id, public_data=data_summary, platform_parent_metric=platform_parent_metric,
+            parent_metric=parent_metric, earlier=earlier, history_brief=history_brief,
+            reference_notes=reference_notes, ledger_outcomes=ledger_outcomes),
+            lambda text: _plan(text, key, parent, ["parent"] + earlier))
+    except ReplyInvalid as failure:
+        plan_receipts, plan = failure.receipts, {"action": "skip", "select": "parent"}
+        degenerate = failure.receipts[-1].text
     plan_receipt = plan_receipts[-1]
     call_ids = [receipt.call_id for receipt in plan_receipts]
     trials, select_receipt = [], None
@@ -582,11 +597,16 @@ def train(rnd):
                 trials.append(_run_trial(index, trial, rnd, key, metric, config, datasets, parent, parent_path, work))
         options = ["parent"] + ["trial:%d" % item["index"] for item in trials] + earlier
         # 第二次调用：训练之后、提交之前，看着每个候选的公开指标决定取舍。
-        select_receipts, choice = ask(_select_request(
-            key=key, round_index=rnd.round_index, metric=metric, direction=direction, parent_id=parent_id,
-            parent_metric=parent_metric,
-            trials=[{name: item[name] for name in ("index", "config", "metric", "training_seconds")} for item in trials],
-            earlier=earlier, options=options), lambda text: _selection(text, options))
+        # 取舍回复两次不合约同样不崩溃：回退保留父产物（已训的试验本轮不采用），原文记入账本。
+        try:
+            select_receipts, choice = ask(_select_request(
+                key=key, round_index=rnd.round_index, metric=metric, direction=direction, parent_id=parent_id,
+                parent_metric=parent_metric,
+                trials=[{name: item[name] for name in ("index", "config", "metric", "training_seconds")} for item in trials],
+                earlier=earlier, options=options), lambda text: _selection(text, options))
+        except ReplyInvalid as failure:
+            select_receipts, choice = failure.receipts, "parent"
+            degenerate = degenerate if degenerate is not None else failure.receipts[-1].text
         select_receipt = select_receipts[-1]
         call_ids.extend(receipt.call_id for receipt in select_receipts)
     reasks = len(call_ids) - (2 if trials else 1)
@@ -606,6 +626,10 @@ def train(rnd):
     else:
         hypothesis = "本轮不训练，直接保留 agent 指定的已有产物。"
         change_summary = "本轮跳过训练；agent_select=%s。" % choice
+    if degenerate is not None:
+        hypothesis = "模型回复两次未通过输出协议校验，本轮不采用任何新产物，回退保留父产物，下一轮照常重试。"
+        change_summary = "模型退化回复两次不合约，本轮回退（agent_select=%s）；回复原文摘录记入实验账本。" % choice
+    decision_status = "model_reply_invalid_fallback" if degenerate is not None else "model_json_validated"
     configuration = {
         "dataset_key": key, "task": task, "metric": metric, "action": plan["action"],
         "trials": trial_view, "adopted_trial": chosen["index"] if chosen else None,
@@ -613,7 +637,7 @@ def train(rnd):
         "recipe": chosen["recipe"] if chosen else {**RECIPE[key]},
         "hidden_preserved": chosen is None or "hidden" not in chosen["config"],
         "seed_preserved": True,
-        "decision_status": "model_json_validated", "model_call_id": call_ids[0], "model_call_ids": call_ids,
+        "decision_status": decision_status, "model_call_id": call_ids[0], "model_call_ids": call_ids,
         "corrective_reasks": reasks,
         "agent_select": choice, **provenance,
         "parent_artifact_id": parent_id,
@@ -662,8 +686,10 @@ def train(rnd):
                   "selected_artifact_id": selected_id, "parent_artifact_id": parent_id,
                   "candidate_artifact_id": submitted["artifact_id"] if submitted else None,
                   "parent_metric": parent_metric, "candidate_metric": candidate_metric, "platform_delta": platform_delta,
-                  "decision_status": "model_json_validated", **provenance,
+                  "decision_status": decision_status, **provenance,
                   "model_call_id": call_ids[0], "model_call_ids": call_ids, "corrective_reasks": reasks}
+    if degenerate is not None:
+        ledger_row["model_reply_excerpt"] = degenerate[:500]
     with (state / LEDGER_NAME).open("a", encoding="utf-8") as stream:
         stream.write(json.dumps(ledger_row, ensure_ascii=False, allow_nan=False) + "\n")
     state_record = {"format": "contest-submission-state.v1", "dataset_key": key,
