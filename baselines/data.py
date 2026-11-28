@@ -2,6 +2,7 @@
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
 
@@ -10,6 +11,7 @@ import numpy as np
 MAX_BYTES = 128 * 1024 * 1024
 FORBIDDEN_INPUTS = {"truerul", "normalizedrul", "remainingusefullife", "rul", "totalsnapshots"}
 MAX_FEATURES = 4096
+CACHE_FORMAT = "data-cache-v1"
 
 
 def sha256(raw):
@@ -212,11 +214,52 @@ class RowReader:
             return values
 
 
-def read_dataset(path, task, classes=None, expected_paths=None):
+def _read_cache(cache_path, task, expected_paths):
+    """读回一份缓存；结构可疑、损坏或与 expected_paths 不匹配时返回 None（回退解析）。"""
+    try:
+        with np.load(cache_path, allow_pickle=False) as arrays:
+            x, y, meta = arrays["x"], arrays["y"], str(arrays["meta"])
+        info = json.loads(meta)
+        ids, paths = info["ids"], info["paths"]
+        if x.dtype != np.float64 or x.ndim != 2 or y.shape != (x.shape[0],) or len(ids) != x.shape[0] \
+                or len(paths) != x.shape[1] or info.get("format") != CACHE_FORMAT:
+            return None
+        expected = np.int64 if task == "classification" else np.float64
+        if y.dtype != expected:
+            return None
+        if expected_paths is not None and list(paths) != list(expected_paths):
+            return None
+        return {"ids": list(ids), "x": x, "y": y, "paths": list(paths), "sha256": info["sha256"]}
+    except Exception:
+        return None
+
+
+def _write_cache(cache_path, result):
+    try:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = cache_path.with_name("%s.%d.tmp" % (cache_path.stem, os.getpid()))
+        np.savez(temporary, x=result["x"], y=result["y"],
+                meta=np.array(json.dumps({"format": CACHE_FORMAT, "ids": result["ids"],
+                                          "paths": result["paths"], "sha256": result["sha256"]})))
+        os.replace(str(temporary) + ".npz", str(cache_path))
+    except OSError:
+        pass  # 缓存写失败只损失提速，不影响正确性
+
+
+def read_dataset(path, task, classes=None, expected_paths=None, cache_dir=None):
     path = Path(path)
     if not path.is_file() or path.is_symlink() or path.stat().st_size > MAX_BYTES:
         raise ValueError("dataset must be a regular JSONL file no larger than 128 MiB")
     raw = path.read_bytes()
+    # 可选的落盘缓存：键 = 缓存格式 + task/classes 指纹 + 数据文件内容指纹。缓存只存解析后的矩阵，
+    # 读回与逐行解析逐位一致；任何损坏或不匹配都静默回退到解析路径，行为与不启用时完全相同。
+    cache_path = None
+    if cache_dir is not None:
+        label = task if not classes else "%s-%s" % (task, hashlib.sha256(json.dumps(classes).encode("utf-8")).hexdigest()[:12])
+        cache_path = Path(cache_dir) / ("%s-%s-%s.npz" % (CACHE_FORMAT, label, sha256(raw).split(":", 1)[1]))
+        hit = _read_cache(cache_path, task, expected_paths)
+        if hit is not None:
+            return hit
     ids, features, targets = [], [], []
     seen = set()
     reader = None if expected_paths is None else RowReader.from_paths(expected_paths)
@@ -251,6 +294,9 @@ def read_dataset(path, task, classes=None, expected_paths=None):
         ids.append(identity); seen.add(identity); features.append(values); targets.append(target)
     if not ids:
         raise ValueError("dataset is empty")
-    return {"ids": ids, "x": np.asarray(features, dtype=np.float64),
-            "y": np.asarray(targets, dtype=np.int64 if task == "classification" else np.float64),
-            "paths": paths, "sha256": sha256(raw)}
+    result = {"ids": ids, "x": np.asarray(features, dtype=np.float64),
+              "y": np.asarray(targets, dtype=np.int64 if task == "classification" else np.float64),
+              "paths": paths, "sha256": sha256(raw)}
+    if cache_path is not None:
+        _write_cache(cache_path, result)
+    return result

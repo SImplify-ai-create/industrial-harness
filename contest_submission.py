@@ -91,10 +91,15 @@ def _target_summary(config, train, validation):
     }
 
 
-def _load_public(rnd, config):
-    """Parse the public train/validation files once per round; every later consumer reuses the result."""
-    train = read_dataset(rnd.data.train_path, config["task"], config["classes"])
-    validation = read_dataset(rnd.data.validation_path, config["task"], config["classes"], train["paths"])
+def _load_public(rnd, config, cache_dir=None):
+    """Parse the public train/validation files once per round; every later consumer reuses the result.
+
+    cache_dir 给定时启用落盘缓存（键=数据内容指纹）：第二轮起直接读回解析好的矩阵，
+    与逐行解析逐位一致；缓存放在 state_workspace 恢复目录内，随平台原生状态跨轮保留。
+    """
+    train = read_dataset(rnd.data.train_path, config["task"], config["classes"], cache_dir=cache_dir)
+    validation = read_dataset(rnd.data.validation_path, config["task"], config["classes"], train["paths"],
+                              cache_dir=cache_dir)
     if set(train["ids"]) & set(validation["ids"]):
         raise ValueError("training and validation sample IDs overlap")
     return train, validation
@@ -454,6 +459,13 @@ def _recipe_for(key, trial, datasets):
 
 def _run_trial(index, trial, rnd, key, metric, config, datasets, parent, parent_path, work):
     """从同一个父检查点独立训练一条试验；扩宽时先迁入旧权重，再按新宽度续训。"""
+    return _execute_trial(index, trial, key, metric, config, datasets, parent, parent_path, work,
+                          rnd.data.train_path, rnd.data.validation_path, rnd.round_index)
+
+
+def _execute_trial(index, trial, key, metric, config, datasets, parent, parent_path, work,
+                    train_path, validation_path, round_index):
+    """试验执行主体：串行路径与并行 worker 共用，保证两条路径逐位一致。"""
     hidden = trial.get("hidden", parent.meta["hidden"])
     resume, migration = parent_path, None
     profile = ROOT / "baselines" / "configs" / (key + ".json")
@@ -464,14 +476,34 @@ def _run_trial(index, trial, rnd, key, metric, config, datasets, parent, parent_
         profile.write_text(json.dumps(dict(config, hidden=hidden), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     recipe, groups = _recipe_for(key, trial, datasets)
     output = work / "trials" / ("trial-%d" % index)
-    report = train_run(str(profile), rnd.data.train_path, rnd.data.validation_path, output, resume=resume,
+    report = train_run(str(profile), train_path, validation_path, output, resume=resume,
                        epochs=trial["epochs"], learning_rate=trial["learning_rate"], batch_size=trial["batch_size"],
-                       stage_id="round-%d-trial-%d" % (rnd.round_index, index), selection=trial["selection"],
+                       stage_id="round-%d-trial-%d" % (round_index, index), selection=trial["selection"],
                        datasets=datasets, recipe=recipe, sample_groups=groups)
     return {"index": index, "config": trial, "metric": report["validation_after"][metric], "recipe": recipe,
             "output": str(output), "weight_migration": migration, "training_seconds": report["training_seconds"],
             "initial_epochs": report["initial_epochs"], "final_epochs": report["final_epochs"],
             "checkpoint_sha256": report["checkpoint_sha256"]}
+
+
+def _parallel_trials():
+    """CONTEST_PARALLEL_TRIALS>0 时轮内多条试验用进程池并行执行（每进程单线程 BLAS，各占一核）。
+    本地缺省不开启（串行口径不变）；平台镜像设 1，沙箱多核时多条独立试验的墙钟时间按试验数折叠。"""
+    try:
+        return int(os.environ.get("CONTEST_PARALLEL_TRIALS", "0") or 0)
+    except ValueError:
+        return 0
+
+
+def _trial_worker(payload):
+    """并行子进程入口：自加载数据（走落盘缓存）与父模型后执行同一段试验主体。
+    输入全是标量/路径（可 pickle），返回值与串行路径逐位一致（单线程 BLAS 的确定性计算）。"""
+    index, trial, key, metric, config, round_index, train_path, validation_path, parent_path, work, cache_dir = payload
+    train = read_dataset(train_path, config["task"], config["classes"], cache_dir=cache_dir)
+    validation = read_dataset(validation_path, config["task"], config["classes"], train["paths"], cache_dir=cache_dir)
+    parent = Model.load(parent_path)
+    return _execute_trial(index, trial, key, metric, config, (train, validation), parent, parent_path,
+                          Path(work), train_path, validation_path, round_index)
 
 
 def train(rnd):
@@ -491,7 +523,7 @@ def train(rnd):
     # 平台先恢复上一轮保存的状态：账本里的历史结局从这里读，本轮结局稍后追加回去。
     state = Path(rnd.state_workspace(str(work / "state")))
     ledger_outcomes = _ledger_outcomes(_ledger_rows(state), key)
-    datasets = _load_public(rnd, config)
+    datasets = _load_public(rnd, config, cache_dir=str(state / "data_cache"))
     parent_path, seed, data_summary = _public_summary(rnd, config, datasets)
     parent = Model.load(parent_path)
     # 本地公开验证指标与平台返回的公开标量同源同值，训练前后都能直接拿来比较。
@@ -519,8 +551,31 @@ def train(rnd):
     trials, select_receipt = [], None
     choice = plan.get("select")
     if plan["action"] == "train":
-        for index, trial in enumerate(plan["trials"], start=1):
-            trials.append(_run_trial(index, trial, rnd, key, metric, config, datasets, parent, parent_path, work))
+        parallel = _parallel_trials()
+        if parallel and len(plan["trials"]) > 1:
+            import multiprocessing
+            payloads = [(index, trial, key, metric, config, rnd.round_index, rnd.data.train_path,
+                         rnd.data.validation_path, str(parent_path), str(work), str(state / "data_cache"))
+                        for index, trial in enumerate(plan["trials"], start=1)]
+            # 每条试验一个子进程（上限 8）。用 fork 上下文：Linux 平台天然支持、子进程写时复制共享已加载
+            # 数据、且无 spawn 的 __main__ 重入约束；fork 不可用的环境回退串行，行为不变。
+            # 子进程读同一份父检查点、各自独立续训，结果与串行逐位一致（单线程 BLAS 的确定性计算）。
+            try:
+                context = multiprocessing.get_context("fork")
+            except ValueError:
+                context = None
+            workers = min(len(payloads), parallel, 8)
+            if context is not None:
+                with context.Pool(workers) as pool:
+                    trials = pool.map(_trial_worker, payloads)
+            else:
+                trials = []
+                for index, trial in enumerate(plan["trials"], start=1):
+                    trials.append(_run_trial(index, trial, rnd, key, metric, config, datasets, parent, parent_path, work))
+        else:
+            trials = []
+            for index, trial in enumerate(plan["trials"], start=1):
+                trials.append(_run_trial(index, trial, rnd, key, metric, config, datasets, parent, parent_path, work))
         options = ["parent"] + ["trial:%d" % item["index"] for item in trials] + earlier
         # 第二次调用：训练之后、提交之前，看着每个候选的公开指标决定取舍。
         select_receipts, choice = ask(_select_request(
