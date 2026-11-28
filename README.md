@@ -1,4 +1,4 @@
-# A/B/C 官方 SDK Harness
+﻿# A/B/C 官方 SDK Harness
 
 本目录现在以 `contest_harness` 1.0.5 的 `contest.harness.workspace.v2` 协议为主，复用三个任务起点包中的统一 NumPy MLP 基线。旧的 CSV/sklearn 闭环仍可用于本地开发，但不是比赛提交入口。
 

@@ -1134,6 +1134,41 @@
       },
       "chars": 1200,
       "token_estimate": 400
+    },
+    "v3-r1": {
+      "file": "v3-r1.md",
+      "sha256": "sha256:9fc502888a003af6d52d8d3dd27e02972726b8c4197209694c0bfb4c339cdbe3",
+      "parent": "v3",
+      "created_at": "2026-11-28T02:11:30+00:00",
+      "changelog": "精修轨（A）：删除与内核第 3/4 节重复的三句（取舍回退×2、红线尾句），语义由内核覆盖、正文更短；线别结论句与实测数字原样保留",
+      "metrics": {
+        "status": "lead",
+        "refine": {
+          "method": "skill 五阶段精修",
+          "source": "GitHub skill PhAlves23/prompt-engineering-skill（五阶段精修、反过度工程、正向指令金律）",
+          "parent": "v3",
+          "pass": "Phase 1 诊断 → 3 重写 → 4 自查",
+          "diagnosis": "与内核重复句 ×3（取舍回退两段 + 红线尾句）"
+        },
+        "supersedes": [
+          {
+            "sentence": "候选不优于父模型与既有产物时选 parent 或对应的既有产物；不要为了有产出而采用更差的候选。",
+            "invalid_reason": "与内核第 3/4 节逐句重复：内核前置且不可改，正文复述每次调用都多耗 token（token 门禁按方案阶段计），语义由内核完整覆盖，按精修轨删除"
+          },
+          {
+            "sentence": "连续多轮没有收益时，可以 skip 并指定保留哪个已有产物，或选回 earlier_artifacts 里公开指标更好的旧产物。",
+            "invalid_reason": "与内核第 3/4 节逐句重复：内核前置且不可改，正文复述每次调用都多耗 token（token 门禁按方案阶段计），语义由内核完整覆盖，按精修轨删除"
+          },
+          {
+            "sentence": "不得建议改随机种子或使用隐藏集，不要编造平台未提供的指标。",
+            "invalid_reason": "与内核第 3/4 节逐句重复：内核前置且不可改，正文复述每次调用都多耗 token（token 门禁按方案阶段计），语义由内核完整覆盖，按精修轨删除"
+          }
+        ],
+        "refine_verdict": "16 dev 回放：效用 0.711 与 parent 完全一致、方案 token -1.7%（3654→3592）；删句不改决策，留作省 token 线索，不启用",
+        "counter_evidence": "反例留档（2026-11-28 三线各 2 版本 × 16 dev 全量回放）：与内核文面重复的句子并非纯冗余——它们在正文里对取舍行为有强调作用，删除后 A 线等价（token -1.7%）但 B 线 -2 命中、C 线收益 -0.12 且 15/16 回退 parent。结论：精修轨默认不得删除与内核重复的句子，除非该线基准回放证明无行为差异（如 A 线 lead）。"
+      },
+      "chars": 879,
+      "token_estimate": 293
     }
   },
   "kernel": {

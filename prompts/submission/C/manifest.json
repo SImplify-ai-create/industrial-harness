@@ -1133,6 +1133,45 @@
       },
       "chars": 589,
       "token_estimate": 196
+    },
+    "v2-r1": {
+      "file": "v2-r1.md",
+      "sha256": "sha256:3b4d4a528eed679caabc3691fdeebe727e176d802d60b168afa5e1238a4f1e7e",
+      "parent": "v2",
+      "created_at": "2026-11-28T02:11:42+00:00",
+      "changelog": "精修轨（C）：删除与内核第 3/4 节重复的三句；按 16 条 dev 的 gold 统计注入方案结论（lr 0.003 15/16、batch 256 12/16、epochs 12–20 14/16、selection best 16/16）并替换矛盾的旧'约 8 轮持平'句",
+      "metrics": {
+        "status": "rejected",
+        "refine": {
+          "method": "skill 五阶段精修",
+          "source": "GitHub skill PhAlves23/prompt-engineering-skill（五阶段精修、反过度工程、正向指令金律）",
+          "parent": "v2",
+          "pass": "Phase 1 诊断 → 3 重写 → 4 自查",
+          "diagnosis": "与内核重复句 ×3；旧轮数结论与 16 条 dev 统计矛盾"
+        },
+        "supersedes": [
+          {
+            "sentence": "C 线：续训约 8 轮后 RMSE 持平在 48.2–48.5，更久没有收益。",
+            "invalid_reason": "基准扩到 16 条 dev 后，最优续训轮数 12/20 轮占 14 条；旧句是 5 状态切片的旧读数，与 12–20 轮最优矛盾，按矛盾检查规则替换"
+          },
+          {
+            "sentence": "候选不优于父模型与既有产物时选 parent 或对应的既有产物；不要为了有产出而采用更差的候选。",
+            "invalid_reason": "与内核第 3/4 节逐句重复：内核前置且不可改，正文复述每次调用都多耗 token（token 门禁按方案阶段计），语义由内核完整覆盖，按精修轨删除"
+          },
+          {
+            "sentence": "连续多轮没有收益时，可以 skip 并指定保留哪个已有产物，或选回 earlier_artifacts 里公开指标更好的旧产物。",
+            "invalid_reason": "与内核第 3/4 节逐句重复：内核前置且不可改，正文复述每次调用都多耗 token（token 门禁按方案阶段计），语义由内核完整覆盖，按精修轨删除"
+          },
+          {
+            "sentence": "不得建议改随机种子或使用隐藏集，不要编造平台未提供的指标。",
+            "invalid_reason": "与内核第 3/4 节逐句重复：内核前置且不可改，正文复述每次调用都多耗 token（token 门禁按方案阶段计），语义由内核完整覆盖，按精修轨删除"
+          }
+        ],
+        "refine_verdict": "16 dev 回放：效用 0.691→0.574、方案 token +36%、reasks×12、15/16 直接回退 parent；注入统计句反而压制试验意愿，证伪",
+        "counter_evidence": "反例留档（2026-11-28 三线各 2 版本 × 16 dev 全量回放）：与内核文面重复的句子并非纯冗余——它们在正文里对取舍行为有强调作用，删除后 A 线等价（token -1.7%）但 B 线 -2 命中、C 线收益 -0.12 且 15/16 回退 parent。结论：精修轨默认不得删除与内核重复的句子，除非该线基准回放证明无行为差异（如 A 线 lead）。"
+      },
+      "chars": 540,
+      "token_estimate": 180
     }
   },
   "kernel": {
