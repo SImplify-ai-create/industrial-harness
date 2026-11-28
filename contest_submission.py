@@ -220,6 +220,11 @@ def _submission_prompt(key):
 
 
 def _json_object(text):
+    """从回复文本中取一个完整 JSON 对象：整体能 loads 最好，否则从第一个 "{" 抽出首个完整对象。
+
+    平台上游模型会在 JSON 前后写推理/说明文字（1.5 试运行 60 次调用全部用满 512 输出 token，
+    即回复在 token 上限处被截断）；前后缀文字一律容忍，截断的 JSON 仍解析失败（由重问/回退接管）。
+    """
     try:
         value = json.loads(text)
         return value if isinstance(value, dict) else None
@@ -228,12 +233,10 @@ def _json_object(text):
     if not isinstance(text, str) or "{" not in text:
         return None
     try:
-        value, end = json.JSONDecoder().raw_decode(text[text.index("{"):])
-        if isinstance(value, dict) and not text[text.index("{") + end:].strip():
-            return value
+        value, _ = json.JSONDecoder().raw_decode(text[text.index("{"):])
+        return value if isinstance(value, dict) else None
     except json.JSONDecodeError:
-        pass
-    return None
+        return None
 
 
 def _field(space, name, value):
@@ -566,7 +569,9 @@ def train(rnd):
     provenance = {"prompt_channel": "submission", "prompt_version": prompt["version"], "prompt_sha256": prompt["sha256"]}
 
     def ask(request, validate):
-        return _ask_validated(rnd.model, request, validate, min(512, rnd.max_output_tokens))
+        # 输出 token 上限：平台无硬限，我们自己 512 封顶太小（1.5 试运行 60 次调用全部在 512 处截断，
+        # 模型先写推理再写 JSON，JSON 没写完就被截）——放宽到 4096，rnd.max_output_tokens 仍为准。
+        return _ask_validated(rnd.model, request, validate, min(4096, rnd.max_output_tokens))
 
     # 第一次调用：训练之前定方案（跳过，或本轮要试哪几组配置）。
     # 退化回复保险：两次不合约不再让整轮崩溃（平台模型曾整轮只回空文本，见试运行 47f4d3e9），

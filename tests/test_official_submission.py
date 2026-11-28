@@ -312,6 +312,13 @@ class OfficialSubmissionTests(unittest.TestCase):
         self.assertEqual(contest_submission._consecutive_degenerate(rows, "A", False), 0)
         self.assertEqual(contest_submission._consecutive_degenerate(rows, "A", True), 1)
 
+    def test_json_object_tolerates_preamble_and_trailing_text(self):
+        """平台模型在 JSON 前后写推理/说明文字：抽出首个完整对象即合约；截断的仍不合约（走重问/回退）。"""
+        body = json.dumps({"action": "train", "trials": [dict(DEFAULTS["A"])]})
+        self.assertEqual(contest_submission._json_object("先分析再给方案 %s 以上说明完毕" % body)["action"], "train")
+        self.assertIsNone(contest_submission._json_object("先分析再给方案 %s" % body[:len(body) // 2]))   # 截断
+        self.assertIsNone(contest_submission._json_object("oops"))
+
     def test_submission_prompt_comes_from_verified_active_registry(self):
         # 三线各一份注册表：评测机给出 A/B/C 分类后，各线只读自己目录下的 active 提示词
         seen = set()
