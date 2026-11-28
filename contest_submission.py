@@ -421,12 +421,19 @@ def _ask_validated(model_call, request, validate, max_tokens):
     """
     messages = [{"role": "user", "content": json.dumps(request, ensure_ascii=False, sort_keys=True)}]
     receipts = []
+    # 关思维链：平台上游是思考型千问（1.5 试运行 60 次调用全部用满 512 输出 token——长思考先耗尽
+    # token 限额、JSON 尾部被截）。SDK round.model 白名单原生支持 enable_thinking（协议官方字段），
+    # 传 False 让上游跳过思考直接产出正文。想临时关此行为设 CONTEST_OMIT_THINKING=1。
+    ask_options = {"max_tokens": max_tokens}
+    if not os.environ.get("CONTEST_OMIT_THINKING"):
+        ask_options["enable_thinking"] = False
     # CONTEST_OMIT_TEMPERATURE=1 时不传 temperature（走上游默认值）：平台网关曾把带 temperature=0 的
     # 合法请求以上游 HTTP 400 拒绝（运行 8b2d6813，三线第 1 轮同时被拒）；官方文档允许 temperature=0，
     # 此开关只为平台侧二分定位，不改变本地直连的确定性口径。
-    omit = bool(os.environ.get("CONTEST_OMIT_TEMPERATURE"))
+    if not os.environ.get("CONTEST_OMIT_TEMPERATURE"):
+        ask_options["temperature"] = 0
     for attempt in (1, 2):
-        receipt = model_call(messages, max_tokens=max_tokens, **({} if omit else {"temperature": 0}))
+        receipt = model_call(messages, **ask_options)
         receipts.append(receipt)
         try:
             return receipts, validate(receipt.text)

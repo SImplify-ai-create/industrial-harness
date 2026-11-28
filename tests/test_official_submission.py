@@ -199,7 +199,7 @@ class OfficialSubmissionTests(unittest.TestCase):
         def fake(replies):
             seen = []
 
-            def call(messages, max_tokens, temperature):
+            def call(messages, max_tokens, temperature, enable_thinking):
                 seen.append(messages)
                 return type("Receipt", (), {"text": replies[len(seen) - 1], "call_id": "c%d" % len(seen)})()
             return call, seen
@@ -227,7 +227,7 @@ class OfficialSubmissionTests(unittest.TestCase):
         def fake(replies):
             seen = []
 
-            def call(messages, max_tokens, temperature):
+            def call(messages, max_tokens, temperature, enable_thinking):
                 seen.append(messages)
                 return type("Receipt", (), {"text": replies[len(seen) - 1], "call_id": "c%d" % len(seen)})()
             return call, seen

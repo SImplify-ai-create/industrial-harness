@@ -185,7 +185,7 @@ def play(ask, prompt_text, record, mark=None):
               "value": None, "utility": None, "reasks": 0, "calls": 0}
     seen = []
 
-    def model_call(messages, max_tokens, temperature):
+    def model_call(messages, max_tokens, temperature, enable_thinking):
         text = ask(SYSTEM, messages, max_tokens)
         seen.append(text)
         return SimpleNamespace(text=text)
