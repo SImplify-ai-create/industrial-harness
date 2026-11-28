@@ -148,10 +148,12 @@ class KnowledgeBase:
             if score <= 0:
                 continue
             if task:
+                # 分库硬隔离：只检本线语料 + method 通用库（B/C 语料的 RUL/degradation 词汇重叠会互窜，
+                # 实测 k=6 时对方线语料挤进第 4 位；软加权只是巧合干净，硬过滤才是结构保证）。
+                if doc["task"] not in (task, "method"):
+                    continue
                 if doc["task"] == task:
                     score *= 1.25
-                elif doc["task"] == "method":
-                    score *= 1.05
             scored.append((score, doc["source"], doc["chunk"], doc))
         scored.sort(key=lambda item: (-item[0], item[1], item[2]))
 

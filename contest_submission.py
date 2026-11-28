@@ -368,8 +368,20 @@ SELECT_CONTRACT = "只回复一个JSON对象：{\"select\":<选项>}，只能从
 
 
 def _plan_request(prompt_text, *, key, round_index, task, metric, direction, parent, parent_id, public_data,
-                  platform_parent_metric, parent_metric, earlier, history_brief, reference_notes, ledger_outcomes):
-    """第一次调用：定本轮方案。策略正文可版本化进化；输出契约固定在这里。"""
+                  platform_parent_metric, parent_metric, earlier, history_brief, reference_notes, ledger_outcomes,
+                  ledger_rows):
+    """第一次调用：定本轮方案。策略正文可版本化进化；输出契约固定在这里。
+
+    数据指纹比对在代码里完成：哈希原文不进提示词，模型只看 data_seen_rounds（与本轮数据
+    完全相同的早前轮次）——同批数据再现且账本无收益才该 skip，新 stage 增量到达必须排试验。
+    """
+    fingerprint = (public_data.get("train_sha256"), public_data.get("validation_sha256"))
+    data_seen_rounds = [row.get("round_index") for row in ledger_rows
+                        if row.get("stage") == LEDGER_STAGE and row.get("dataset_key") == key
+                        and (row.get("train_sha256"), row.get("validation_sha256")) == fingerprint]
+    public_view = {name: value for name, value in public_data.items()
+                   if name not in ("train_sha256", "validation_sha256")}
+    public_view["data_seen_rounds"] = data_seen_rounds
     space = {name: list(values) for name, values in ALLOWED[key].items()}
     space["selection"] = list(SELECTION)
     optional = {"hidden": hidden_options(parent)}
@@ -390,7 +402,7 @@ def _plan_request(prompt_text, *, key, round_index, task, metric, direction, par
                    "steps": parent.meta["steps"], "local_public_metric": parent_metric},
         "platform_parent_metric": platform_parent_metric,
         "earlier_artifacts": earlier, "recent_history": history_brief, "ledger_outcomes": ledger_outcomes,
-        "public_data": public_data, "reference_notes": reference_notes,
+        "public_data": public_view, "reference_notes": reference_notes,
     }
 
 
@@ -589,7 +601,7 @@ def train(rnd):
             prompt["text"], key=key, round_index=rnd.round_index, task=task, metric=metric, direction=direction,
             parent=parent, parent_id=parent_id, public_data=data_summary, platform_parent_metric=platform_parent_metric,
             parent_metric=parent_metric, earlier=earlier, history_brief=history_brief,
-            reference_notes=reference_notes, ledger_outcomes=ledger_outcomes),
+            reference_notes=reference_notes, ledger_outcomes=ledger_outcomes, ledger_rows=ledger_rows),
             lambda text: _plan(text, key, parent, ["parent"] + earlier))
     except ReplyInvalid as failure:
         plan_receipts, plan = failure.receipts, {"action": "skip", "select": "parent"}
@@ -717,6 +729,9 @@ def train(rnd):
                   "selected_artifact_id": selected_id, "parent_artifact_id": parent_id,
                   "candidate_artifact_id": submitted["artifact_id"] if submitted else None,
                   "parent_metric": parent_metric, "candidate_metric": candidate_metric, "platform_delta": platform_delta,
+                  # 数据指纹随账本行落盘：下一轮 _plan_request 按它比对出 data_seen_rounds
+                  # （漏写会使指纹永远失配、判据恒报"新数据"）。哈希原文不进提示词，view 投影已剔除。
+                  "train_sha256": data_summary["train_sha256"], "validation_sha256": data_summary["validation_sha256"],
                   "decision_status": decision_status, **provenance,
                   "model_call_id": call_ids[0], "model_call_ids": call_ids, "corrective_reasks": reasks,
                   "consecutive_degenerate_rounds": degenerate_streak}

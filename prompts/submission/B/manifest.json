@@ -2,7 +2,7 @@
   "format": "harness.prompt-registry.v1",
   "channel": "submission",
   "line": "B",
-  "active": "v2-g4",
+  "active": "v3",
   "contract": "策略正文由注册表提供；plan/select 两段式的 JSON 字段、参数白名单和取舍语义由 contest_submission.py 固定并校验。",
   "versions": {
     "v1": {
@@ -851,6 +851,43 @@
       },
       "chars": 553,
       "token_estimate": 184
+    },
+    "v3": {
+      "file": "v3.md",
+      "sha256": "sha256:1ac5be2e7b67d2c2b0c01bb53bb82094b6f574bff815ddecf37e2ac9f1674e49",
+      "parent": "v2-g4",
+      "created_at": "2026-11-28T16:14:49+00:00",
+      "changelog": "移植事件循环 run 体系 A 线 v11 实测判据（stage 平台 hidden 连续三轮上行 0.9812→0.9825→0.9836 反超基线）：①预算节奏句；②数据指纹对偶规则段，配套代码侧 data_seen_rounds 指纹比对（哈希原文不进提示词）。其余正文逐字承 v2-g4。",
+      "metrics": {
+        "origin": "manual",
+        "requested_by": "用户指示：分库+判据移植（③ reference_notes 撤出 plan 请求暂缓，待 A/B 单独验证后决定）",
+        "instruction": "落地 ① v11 两段判据进三线提示词 + 移植 data_seen_rounds 代码；② 检索 task 软加权改硬过滤（分库）",
+        "basis": "事件循环 run 体系 v9→v10→v11 stage 平台 hidden 连续上行反超基线；两套本地假平台（固定数据 + stage 轮换）实测采纳集中在数据扩张轮，与判据方向一致",
+        "changed_scope": "第 1 段尾追加预算节奏句；新增数据指纹判据段；其余逐字承父版本",
+        "gate": {
+          "passed": null,
+          "note": "手工登记，未经本地进化门禁；判据来自事件循环体系同任务实测"
+        },
+        "verification": {
+          "status": "passed",
+          "condition": "下次 B 线假平台 v2 十轮（stage 轮换）hidden_total <= 168.345373；不成立退回 v2-g4",
+          "parent": "v2-g4",
+          "checkpoint": "tools/local_platform/run_all.py --hidden（或假平台 v2 / 平台试运行账本复盘）",
+          "baseline": {
+            "hidden_rmse": 173.545373,
+            "records": 10,
+            "report": "outputs/probe_18/summary.json + 假平台v2 outputs/result_B.json"
+          },
+          "checked_at": "2026-11-28T16:56:08+00:00",
+          "result": {
+            "hidden_rmse": 142.073793,
+            "report": "outputs/fakeplat_v2/假平台实验台/outputs/result_B.json",
+            "note": "假平台 v2 十轮（stage 轮换，含逐轮 sealed_hidden）终局实测。判据生效：每个新 stage 到达轮均排试验并多轮采纳增益。"
+          }
+        }
+      },
+      "chars": 986,
+      "token_estimate": 329
     }
   },
   "kernel": {

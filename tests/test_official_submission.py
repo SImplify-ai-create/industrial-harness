@@ -130,7 +130,8 @@ def _plan_request_for(key):
     return _plan_request("策略正文", key=key, round_index=1, task="classification" if key == "A" else "regression",
                          metric="macro_f1" if key == "A" else "rmse", direction="higher" if key == "A" else "lower",
                          parent=small_parent(key), parent_id="parent", public_data={}, platform_parent_metric=None,
-                         parent_metric=None, earlier=[], history_brief=[], reference_notes=[], ledger_outcomes=[])
+                         parent_metric=None, earlier=[], history_brief=[], reference_notes=[], ledger_outcomes=[],
+                         ledger_rows=[])
 
 
 class OfficialSubmissionTests(unittest.TestCase):
@@ -434,6 +435,10 @@ class OfficialSubmissionTests(unittest.TestCase):
                 self.assertEqual(ledger[0]["model_call_ids"], expected_calls(key))
                 self.assertEqual((ledger[0]["corrective_reasks"], configuration["corrective_reasks"]), (1 if key == "B" else 0,) * 2)
                 self.assertEqual(ledger[0]["prompt_sha256"], _submission_prompt(key)["sha256"])
+                # 数据指纹必须随账本行落盘：下一轮 _plan_request 靠它比对出 data_seen_rounds
+                # （漏写会让指纹永远失配，判据恒报"新数据"错误强制排试验）。
+                self.assertEqual((ledger[0]["train_sha256"], ledger[0]["validation_sha256"]),
+                                 (state["public_data"]["train_sha256"], state["public_data"]["validation_sha256"]))
                 plan_request = json.loads(host.raw_messages[0][-1]["content"])
                 self.assertEqual(plan_request["phase"], "plan")
                 self.assertEqual(plan_request["policy_space"]["max_trials"], BUDGET[key]["max_trials"])
@@ -452,6 +457,45 @@ class OfficialSubmissionTests(unittest.TestCase):
                     self.assertAlmostEqual(sum(item["score"] for item in outputs), 1)
                 else:
                     self.assertGreaterEqual(outputs["value"], 0)
+
+
+    def test_plan_request_carries_data_seen_rounds_not_raw_hashes(self):
+        """数据指纹对偶规则：模型只看 data_seen_rounds（同指纹早前轮次），哈希原文不进提示词。"""
+        from contest_submission import LEDGER_STAGE, _plan_request
+        parent = small_parent("A")
+        public_data = {"train_rows": 24, "train_sha256": "sha256:t1", "validation_sha256": "sha256:v1"}
+        ledger_rows = [
+            {"stage": LEDGER_STAGE, "dataset_key": "A", "round_index": 1,
+             "train_sha256": "sha256:t1", "validation_sha256": "sha256:v1"},
+            {"stage": LEDGER_STAGE, "dataset_key": "A", "round_index": 2,
+             "train_sha256": "sha256:t2", "validation_sha256": "sha256:v2"},
+            {"stage": LEDGER_STAGE, "dataset_key": "B", "round_index": 3,
+             "train_sha256": "sha256:t1", "validation_sha256": "sha256:v1"},
+        ]
+        request = _plan_request("正文", key="A", round_index=3, task="classification", metric="macro_f1",
+                                direction="higher", parent=parent, parent_id="parent", public_data=public_data,
+                                platform_parent_metric=None, parent_metric=0.5, earlier=[], history_brief=[],
+                                reference_notes=[], ledger_outcomes=[], ledger_rows=ledger_rows)
+        self.assertEqual(request["public_data"]["data_seen_rounds"], [1])      # 同指纹的本线早前轮
+        self.assertNotIn("train_sha256", request["public_data"])               # 哈希原文不进提示词
+        self.assertNotIn("validation_sha256", request["public_data"])
+        empty = _plan_request("正文", key="A", round_index=3, task="classification", metric="macro_f1",
+                              direction="higher", parent=parent, parent_id="parent", public_data=public_data,
+                              platform_parent_metric=None, parent_metric=0.5, earlier=[], history_brief=[],
+                              reference_notes=[], ledger_outcomes=[], ledger_rows=[])
+        self.assertEqual(empty["public_data"]["data_seen_rounds"], [])         # 新 stage 增量：列表为空
+
+    def test_retriever_task_filter_is_hard_isolation(self):
+        """分库硬隔离：B 线检索不返回 C/A 语料，C 线不返回 B/A 语料（B/C 词汇重叠会互窜）。"""
+        from knowledge_base.retriever import KnowledgeBase
+        base = KnowledgeBase.load(ROOT / "knowledge_base")
+        for task, query in (("B", "remaining useful life degradation trend regression"),
+                            ("C", "sensor degradation remaining useful life")):
+            hits = base.search(query, k=6, task=task, max_chars=1200)
+            self.assertTrue(hits, task)
+            for hit in hits:
+                self.assertIn(hit["task"], (task, "method"),
+                              "跨线语料 %s 混入 %s 线检索" % (hit["source"], task))
 
 
 if __name__ == "__main__":
