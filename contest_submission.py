@@ -374,6 +374,9 @@ def _plan_request(prompt_text, *, key, round_index, task, metric, direction, par
 
     数据指纹比对在代码里完成：哈希原文不进提示词，模型只看 data_seen_rounds（与本轮数据
     完全相同的早前轮次）——同批数据再现且账本无收益才该 skip，新 stage 增量到达必须排试验。
+    不拼 reference_notes（③ 撤出 plan 请求）：离线检索片段与策略空间可能冲突（如「batch=1 最优」）
+    干扰 plan 决策；检索证据仍随候选产物固化（_copy_sources）并记进 decision.json 的 knowledge
+    与实验账本的 knowledge_sources/knowledge_digest（事件循环 run 体系 v11 口径）。
     """
     fingerprint = (public_data.get("train_sha256"), public_data.get("validation_sha256"))
     data_seen_rounds = [row.get("round_index") for row in ledger_rows
@@ -402,7 +405,7 @@ def _plan_request(prompt_text, *, key, round_index, task, metric, direction, par
                    "steps": parent.meta["steps"], "local_public_metric": parent_metric},
         "platform_parent_metric": platform_parent_metric,
         "earlier_artifacts": earlier, "recent_history": history_brief, "ledger_outcomes": ledger_outcomes,
-        "public_data": public_view, "reference_notes": reference_notes,
+        "public_data": public_view,
     }
 
 

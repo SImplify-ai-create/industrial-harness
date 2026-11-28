@@ -2,7 +2,7 @@
   "format": "harness.prompt-registry.v1",
   "channel": "submission",
   "line": "A",
-  "active": "v6",
+  "active": "v7",
   "contract": "策略正文由注册表提供；plan/select 两段式的 JSON 字段、参数白名单和取舍语义由 contest_submission.py 固定并校验。",
   "versions": {
     "v1": {
@@ -1221,6 +1221,48 @@
       },
       "chars": 1312,
       "token_estimate": 437
+    },
+    "v7": {
+      "file": "v7.md",
+      "sha256": "sha256:24d84a13830be81ab7330daaaee1b26a0a3673e0d1df7d81dbd86becf8cb52f2",
+      "parent": "v6",
+      "created_at": "2026-11-28T17:12:45+00:00",
+      "changelog": "③ 验证候选：撤出 plan 请求的 reference_notes 引用句（事件循环 run 体系 v11 口径：离线检索片段与策略空间可能冲突、干扰 plan 决策；检索证据仍随候选产物固化进 decision.json 的 knowledge）。其余正文逐字承 v6。",
+      "metrics": {
+        "origin": "manual",
+        "requested_by": "用户指示：现在开始验证 ③（A/B 已单独验证通过后）",
+        "instruction": "③ 完整落地：reference_notes 撤出 plan 请求（提示词句 + 请求字段），与 active 并行对照",
+        "basis": "事件循环 run 体系 v11 在撤 reference_notes 前提下 stage 平台 hidden 连续上行；我方 v6/v3 在带引用句下同量级，未见干扰证据——本候选做受控对照",
+        "changed_scope": "两层：①提示词删除第 3/4 段末 reference_notes 引用句；②contest_submission._plan_request 撤出 reference_notes 字段（检索证据仍随候选固化进 decision.json 与账本）。其余逐字承父版本。",
+        "gate": {
+          "passed": null,
+          "note": "手工登记，未经本地进化门禁"
+        },
+        "verification": {
+          "status": "passed",
+          "condition": "下次 A 线假平台 v2 十轮（stage 轮换）hidden_total >= 0.950000；成立保持 active，不成立退回 v6",
+          "parent": "v6",
+          "checkpoint": "假平台 v2 十轮（outputs/fakeplat_v2/假平台实验台）",
+          "baseline": {
+            "hidden_total": 0.977826,
+            "records": 10,
+            "report": "outputs/fakeplat_v2/假平台实验台/outputs/result_A.json"
+          },
+          "checked_at": "2026-11-28T17:30:22+00:00",
+          "result": {
+            "hidden_total": 0.985468,
+            "report": "outputs/fakeplat_v2/假平台实验台/outputs/result_A.json",
+            "note": "完整两层（提示词撤句 + plan 请求撤 reference_notes 字段）终验，均优于父版本实测；仅撤句层的中间实测见 metrics.note_sentence_only_probe。判据服从保持：同批数据轮 skip、新 stage 到达轮排试验并采纳。"
+          }
+        },
+        "note_sentence_only_probe": {
+          "hidden": 0.983943,
+          "report": "outputs/fakeplat_v2/假平台实验台/outputs/result_A_v7_sentence_only.json",
+          "note": "第一层（仅提示词撤句、请求仍带字段）中间实测，优于父版本；完整两层后另有终验"
+        }
+      },
+      "chars": 1267,
+      "token_estimate": 422
     }
   },
   "kernel": {
