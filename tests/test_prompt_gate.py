@@ -14,6 +14,8 @@ import prompt_gate as pg  # noqa: E402
 import prompt_registry as pr  # noqa: E402
 
 BASE = "A 线：class_weight_factor 默认不调；在均衡之上把某一类再放大 2 倍，默认设置下六类全部变差，其他设置互有胜负。"
+VERIF = {"condition": "下次同线回放 best_rate 与 utility 不低于登记基线（不回撤超容差）",
+         "parent": "v1", "checkpoint": "next_evolution_run_on_this_line"}
 
 
 def registry(tmp_path, versions, active="v1"):
@@ -46,48 +48,100 @@ def test_kernel_is_locked_and_composed_in_front(tmp_path):
 def test_activation_without_credential_is_rejected(tmp_path):
     """切 active 必须带凭据：没有、版本号对不上、批准人空着都拒绝，active 不动。"""
     reg = registry(tmp_path, [("v1", "正文"), ("v2", "正文二")], active="v1")
-    for bad in (None, {}, {"version": "v2"}, pr.make_credential("v1", "manual", "user", "批准 v1")):
+    for bad in (None, {}, {"version": "v2"},
+                {"version": "v2", "source": "manual", "approved_by": "user", "approval": "批准 v2"},   # 缺复验条件
+                pr.make_credential("v1", "manual", "user", "批准 v1", verification=VERIF)):   # 版本号对不上
         with pytest.raises(ValueError):
             pr.activate("v2", root=reg, credential=bad)
     with pytest.raises(ValueError):
         pr.activate("v2", root=reg, credential={"version": "v2", "source": "manual",
-                                                "approved_by": " ", "approval": "批准 v2"})
+                                                "approved_by": " ", "approval": "批准 v2",
+                                                "verification": VERIF})
+    # 复验条件本身要可证伪：退回目标未登记同样拒绝
+    with pytest.raises(ValueError):
+        pr.activate("v2", root=reg, credential=pr.make_credential(
+            "v2", "manual", "user", "批准 v2", verification={**VERIF, "parent": "v9"}))
     assert pr.load_manifest(reg)["active"] == "v1"
 
 
 def test_activation_is_rejected_while_frozen(tmp_path):
     """冻结期一律拒绝切换 active；回退不受限，否则复验该退的退不了。"""
     reg = registry(tmp_path, [("v1", "正文"), ("v2", "正文二")], active="v1")
-    freeze = tmp_path / "state" / "prompt_evolution" / "evolve_freeze.json"
-    freeze.parent.mkdir(parents=True)
-    freeze.write_text(json.dumps({"reason": "test"}), encoding="utf-8")
+    pr.freeze(by="operator", reason="规则落地期间冻结", root=reg)
     for source in ("manual", "auto"):
         with pytest.raises(ValueError):
-            pr.activate("v2", root=reg, credential=pr.make_credential("v2", source, "user", "启用 v2"))
+            pr.activate("v2", root=reg, credential=pr.make_credential(
+                "v2", source, "user", "启用 v2", verification=VERIF))
     assert pr.load_manifest(reg)["active"] == "v1"
-    out = pr.activate("v1", root=reg, credential=pr.make_credential("v1", "rollback", "recheck", "复验不通过"))
+    out = pr.activate("v1", root=reg, credential=pr.make_credential(
+        "v1", "rollback", "recheck", "复验不通过", verification=VERIF))
     assert out["active"] == "v1" and out["credential"]["frozen"] is True
 
 
+def test_freeze_is_ledger_backed_and_tamper_is_rejected(tmp_path):
+    """冻结闸门加固：删除冻结文件不再等于解冻（判异常）、内容被改判异常、人工激活被拒绝；
+    只有显式 unfreeze（先记账后删文件）能解除，且解冻后文件残留同样判异常。"""
+    reg = registry(tmp_path, [("v1", "正文"), ("v2", "正文二")], active="v1")
+    # 未记账的裸冻结文件：判异常，不能当冻结用
+    rogue = tmp_path / "state" / "prompt_evolution" / "evolve_freeze.json"
+    rogue.parent.mkdir(parents=True)
+    rogue.write_text(json.dumps({"reason": "rogue"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="没有 freeze 记账"):
+        pr.is_frozen(reg)
+    rogue.unlink()
+
+    pr.freeze(by="operator", reason="规则落地期间冻结", root=reg)
+    assert pr.is_frozen(reg) is True
+    freeze = tmp_path / "state" / "prompt_evolution" / "evolve_freeze.json"
+    original = freeze.read_bytes()
+
+    freeze.unlink()                                   # 删文件绕闸门：现在判异常
+    with pytest.raises(ValueError, match="文件缺失"):
+        pr.is_frozen(reg)
+    with pytest.raises(ValueError):
+        pr.activate("v2", root=reg, credential=pr.make_credential("v2", "manual", "user", "启用 v2", verification=VERIF))
+    freeze.write_text(json.dumps({"reason": "rewritten"}), encoding="utf-8")   # 写回但内容不对：sha 失配
+    with pytest.raises(ValueError, match="不一致"):
+        pr.is_frozen(reg)
+
+    # 恢复与记账 sha 一致的原文后，显式 unfreeze 解除并记账；残留文件再判异常
+    freeze.write_bytes(original)
+    assert pr.is_frozen(reg) is True
+    pr.unfreeze(by="operator", reason="复核完成", root=reg)
+    assert pr.is_frozen(reg) is False
+    freeze.write_text("residue")
+    with pytest.raises(ValueError, match="不一致"):
+        pr.is_frozen(reg)
+    freeze.unlink()
+    assert pr.is_frozen(reg) is False
+
+
 def test_activation_with_credential_is_recorded(tmp_path):
-    """有凭据即成功：凭据写进该版本 metrics.activation 与账本，人工与自动两种来源分得开。"""
+    """有凭据即成功：凭据与复验条件写进该版本 metrics.activation/verification 与账本，人工与自动两种来源分得开。"""
     reg = registry(tmp_path, [("v1", "正文"), ("v2", "正文二")], active="v1")
     out = pr.activate("v2", root=reg, credential=pr.make_credential(
-        "v2", "manual", "user", "用户批准启用 v2", reason="dev 读数更好"))
+        "v2", "manual", "user", "用户批准启用 v2", reason="dev 读数更好", verification=VERIF))
     manifest = pr.load_manifest(reg)
     assert manifest["active"] == "v2" and out["previous"] == "v1"
     act = manifest["versions"]["v2"]["metrics"]["activation"]
     assert (act["version"], act["source"], act["approved_by"]) == ("v2", "manual", "user")
     assert act["reason"] == "dev 读数更好"
+    # 复验条件随激活落进该版本 metrics.verification，状态 pending、退回目标已登记
+    verification = manifest["versions"]["v2"]["metrics"]["verification"]
+    assert (verification["status"], verification["parent"]) == ("pending", "v1")
+    assert verification["condition"] == VERIF["condition"]
     ledger = [json.loads(line) for line in
               (tmp_path / "state" / "knowledge_ledger.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
     row = [item for item in ledger if item["action"] == "prompt_activation"][-1]
     assert (row["from"], row["to"], row["source"]) == ("v1", "v2", "manual")
     assert row["version_sha256"] == manifest["versions"]["v2"]["sha256"]
+    assert row["verification"]["parent"] == "v1"                          # 复验条件随行落账，可反查
 
     pr.register("v3", "正文三", parent="v2", changelog="门禁通过：翻转 3 条", activate=True, root=reg)
     auto = pr.load_manifest(reg)["versions"]["v3"]["metrics"]["activation"]
     assert (auto["source"], auto["approved_by"]) == ("auto", "gate")
+    # 自动晋升路径也有缺省复验条件（兜底，防"启用即终点"）
+    assert pr.load_manifest(reg)["versions"]["v3"]["metrics"]["verification"]["status"] == "pending"
 
 
 def test_version_body_may_not_touch_the_kernel(tmp_path):

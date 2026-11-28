@@ -1,10 +1,14 @@
 # -*- coding: utf-8 -*-
-"""冻结评测（里程碑一次性开封）：本地隐藏代理集的归档、sha256 清单与只读打分。
+"""冻结评测（里程碑一次性开封）：隐藏代理集归档的 sha256 清单核对与只读打分。
 
-这是仓库里唯一允许出现隐藏集路径的文件。训练/选型代码（contest_submission.py、baselines/、
-harness/、knowledge_base/）不得引用它；`audit` 会核对这一点。
-
+隐藏集的位置与文件名只存在于本地清单（outputs/hidden_manifest.json，不随仓库发布），
+仓库代码不携带任何隐藏集路径或目录布局：
+- freeze 用 CONTEST_HIDDEN_SOURCE（待归档来源目录）+ CONTEST_HIDDEN_ARCHIVE（只读归档目录）；
+- eval/audit 用 CONTEST_HIDDEN_ARCHIVE（归档目录），线号映射也来自清单。
 本地隐藏集是自造的代理，数字不是官方成绩。
+
+训练/选型代码（contest_submission.py、baselines/、harness/、knowledge_base/）不得引用隐藏集；
+`audit` 会核对这一点。
 
 用法：
   py tools\\freeze_eval.py freeze                      # 一次性：复制到只读归档并写 sha256 清单
@@ -22,11 +26,8 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-ARCHIVE = REPO.parent / "20261125-harnessv2" / "frozen_hidden"
-SOURCE = ARCHIVE  # 已冻结；再次 freeze 只校验来源与归档一致，不依赖临时目录。
 MANIFEST = REPO / "outputs" / "hidden_manifest.json"
 RUNNER = REPO / "tools" / "local_platform" / "runner"
-FILES = {"A": "A_hidden.jsonl", "B": "B_hidden.jsonl", "C": "C_hidden.jsonl"}
 # 运行时图 = contest_submission.py 的全部 import 闭包（harness.py、baselines/*、knowledge_base/retriever.py）。
 # harness/lab 是旧本地实验台，不在比赛路径上，只告知不判失败。
 AUDIT_SCOPE = {"runtime": ["harness.py", "contest_submission.py", "baselines", "knowledge_base"], "lab": ["harness"]}
@@ -41,32 +42,50 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def _archive():
+    value = os.environ.get("CONTEST_HIDDEN_ARCHIVE", "")
+    if not value:
+        raise SystemExit("需要 CONTEST_HIDDEN_ARCHIVE 指向本地隐藏归档目录（仓库不携带该路径）")
+    return Path(value)
+
+
 def freeze():
-    ARCHIVE.mkdir(parents=True, exist_ok=True)
-    manifest = {}
-    for line, name in FILES.items():
-        source, target = SOURCE / name, ARCHIVE / name
-        digest = sha256(source)
+    source = Path(os.environ.get("CONTEST_HIDDEN_SOURCE") or "")
+    archive = _archive()
+    if not source.is_dir():
+        raise SystemExit("freeze 需要 CONTEST_HIDDEN_SOURCE 指向待归档来源目录")
+    archive.mkdir(parents=True, exist_ok=True)
+    files = {}
+    for file in sorted(source.glob("*.jsonl")):
+        digest = sha256(file)
+        target = archive / file.name
         if target.exists():
             if sha256(target) != digest:
                 raise SystemExit("%s 已存在但与来源不一致，拒绝覆盖" % target)
         else:
-            shutil.copyfile(source, target)
+            shutil.copyfile(file, target)
         os.chmod(target, 0o444)
-        manifest[line] = {"file": name, "sha256": digest, "bytes": target.stat().st_size}
+        # 线号取文件名首段（约定），路径与文件名只落本地清单，不进仓库
+        files[file.name] = {"line": file.stem.split("_")[0].upper(), "sha256": digest,
+                            "bytes": target.stat().st_size}
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    MANIFEST.write_text(json.dumps({"archive": str(ARCHIVE), "frozen_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                                    "note": "本地隐藏代理集，不是官方隐藏集", "files": manifest},
+    MANIFEST.write_text(json.dumps({"archive": str(archive), "frozen_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                                    "note": "本地隐藏代理集，不是官方隐藏集；本清单不随仓库发布",
+                                    "files": files},
                                    ensure_ascii=False, indent=2), encoding="utf-8")
-    return manifest
+    return files
 
 
 def hidden_path(line):
-    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))["files"][line]
-    path = ARCHIVE / manifest["file"]
-    if sha256(path) != manifest["sha256"]:
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    entry = next((item for item in manifest["files"].values() if item.get("line") == line), None)
+    if entry is None:
+        raise SystemExit("清单里没有 %s 线的隐藏归档（先 freeze 或核对 outputs/hidden_manifest.json）" % line)
+    path = Path(manifest["archive"]) / next(name for name, item in manifest["files"].items()
+                                             if item is entry)
+    if sha256(path) != entry["sha256"]:
         raise SystemExit("隐藏归档 %s 的 sha256 与清单不符" % path)
-    return path, manifest
+    return path, entry
 
 
 def evaluate(line, checkpoint, app=REPO):
@@ -113,7 +132,7 @@ def audit():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("command", nargs="?", default="eval", choices=["freeze", "eval", "audit"])
-    ap.add_argument("--line", choices=list(FILES))
+    ap.add_argument("--line", choices=["A", "B", "C"])
     ap.add_argument("--ckpt")
     ap.add_argument("--app", default=str(REPO))
     ap.add_argument("--out")

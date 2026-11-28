@@ -26,8 +26,8 @@ sys.path.insert(0, str(ROOT))
 import contest_submission as cs  # noqa: E402
 
 LINES = ("A", "B", "C")
-# 起点包根目录：环境变量优先，否则用本机默认位置
-DEFAULT_PKG = os.environ.get("CONTEST_PKG_ROOT") or r"D:\信我全队\20261125-harnessv2\20261125-qwen训练"
+# 起点包根目录：只从环境变量取，仓库里不携带任何本机绝对路径
+DEFAULT_PKG = os.environ.get("CONTEST_PKG_ROOT") or ""
 
 
 def _rows(path):

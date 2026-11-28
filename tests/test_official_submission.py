@@ -297,6 +297,20 @@ class OfficialSubmissionTests(unittest.TestCase):
             self.assertEqual((ledger[0]["agent_select"], ledger[0]["decision_status"]), ("parent", "model_reply_invalid_fallback"))
             self.assertEqual(ledger[0]["model_reply_excerpt"], "oops")
             self.assertEqual(ledger[0]["model_call_ids"], ["call-degenerate-1", "call-degenerate-2"])
+            # 连续退化轮数单独计数：本轮退化记 1；正常轮记 0，连续多轮在结果里一眼可见。
+            self.assertEqual(ledger[0]["consecutive_degenerate_rounds"], 1)
+            self.assertEqual(host.record["configuration"]["selection"]["consecutive_degenerate_rounds"], 1)
+
+    def test_consecutive_degenerate_counts_line_streak_and_ignores_other_lines(self):
+        """连续退化计数：只数本线的连续回退轮；其他线的行不计数也不打断；非退化行打断计数。"""
+        rows = [{"stage": "submission_round", "dataset_key": "B", "decision_status": "model_json_validated"},
+                {"stage": "submission_round", "dataset_key": "B", "decision_status": "model_reply_invalid_fallback"},
+                {"stage": "submission_round", "dataset_key": "A", "decision_status": "model_json_validated"},
+                {"stage": "submission_round", "dataset_key": "B", "decision_status": "model_reply_invalid_fallback"}]
+        self.assertEqual(contest_submission._consecutive_degenerate(rows, "B", True), 3)   # 两条旧退化 + 本轮
+        self.assertEqual(contest_submission._consecutive_degenerate(rows, "B", False), 2)
+        self.assertEqual(contest_submission._consecutive_degenerate(rows, "A", False), 0)
+        self.assertEqual(contest_submission._consecutive_degenerate(rows, "A", True), 1)
 
     def test_submission_prompt_comes_from_verified_active_registry(self):
         # 三线各一份注册表：评测机给出 A/B/C 分类后，各线只读自己目录下的 active 提示词

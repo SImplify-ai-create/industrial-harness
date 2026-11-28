@@ -168,6 +168,21 @@
             "A:trial:1": 1
           },
           "evaluated_at": "2026-11-27T06:43:32+00:00"
+        },
+        "verification": {
+          "status": "pending",
+          "condition": "下次 A 线全量 dev 回放：best_rate >= 0.5 且 utility_mean >= 0.86026 - 0.02（8 状态基线，06:22 报告）；不成立退回 v2",
+          "parent": "v2",
+          "checkpoint": "下次 A 线全量打分（tools/evolve_submission.py --line A）或平台试运行账本复盘",
+          "baseline": {
+            "best_rate": 0.5,
+            "utility_mean": 0.86026,
+            "records": 8,
+            "report": "state/prompt_evolution/submission_score-2026-11-27T062227_0000-A.json"
+          },
+          "backfilled_at": "2026-11-28T09:37:56+00:00",
+          "backfill": true,
+          "note": "v3 经 07:54 复验回退后保持 active，此前未挂复验条件；本条为事后补挂的兜底约束"
         }
       },
       "chars": 1020,

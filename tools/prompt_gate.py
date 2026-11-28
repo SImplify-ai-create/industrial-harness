@@ -561,7 +561,7 @@ def gold_evidence(added, line, cs, root):
     if not line or cs is None:
         return []
     rows = [row for row in _read_jsonl(Path(root) / "benchmarks" / "submission" / "bench.jsonl")
-            if row.get("dataset_key") == line and row.get("split") == "dev"
+            if row.get("dataset_key") == line and row.get("split", "dev") == "dev"
             and isinstance((row.get("gold") or {}).get("trial"), dict)]
     if not rows:
         return []
@@ -668,7 +668,8 @@ def apply_recheck(registry_dir, conclusion, ledger=None):
     pr.activate(conclusion["parent"], root=registry_dir, credential=pr.make_credential(
         conclusion["parent"], "rollback", "recheck",
         "按新门禁复验不通过，退回 parent",
-        reason="; ".join(str(item.get("rule")) for item in conclusion["reasons"])))
+        reason="; ".join(str(item.get("rule")) for item in conclusion["reasons"]),
+        verification=pr.rollback_verification(conclusion["parent"], root=registry_dir)))
     if ledger is not None:
         from evolve_prompts import append_jsonl, release_claims
         release_claims(conclusion["version"], root=registry_dir)

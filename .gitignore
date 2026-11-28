@@ -3,6 +3,7 @@ state/
 artifacts/
 data/
 logs/
+outputs/
 __pycache__/
 *.pyc
 *.pyo

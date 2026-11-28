@@ -153,6 +153,21 @@
           "distinct_parents": 9,
           "distinct_best": 0,
           "plan_token_ratio_vs_first": 1.0
+        },
+        "verification": {
+          "status": "pending",
+          "condition": "下次 C 线 16 dev 全量回放：utility_mean >= 0.69135 - 0.02 且 best_rate 不低于 0.0 基线；不成立退回 v1",
+          "parent": "v1",
+          "checkpoint": "下次 C 线全量打分（tools/evolve_submission.py --line C）或平台试运行账本复盘",
+          "baseline": {
+            "best_rate": 0.0,
+            "utility_mean": 0.69135,
+            "records": 16,
+            "report": "state/prompt_evolution/submission_score-2026-11-27T130322_0000-C.json（parent_slice，即 v2 读数）"
+          },
+          "backfilled_at": "2026-11-28T09:37:56+00:00",
+          "backfill": true,
+          "note": "v2 为 13:29 误启用退回后的 active，此前未挂复验条件；本条为事后补挂的兜底约束"
         }
       },
       "chars": 536,
@@ -837,6 +852,21 @@
             "note": "冻结期间人工启用；门禁四项（增益、翻转≥3、聚类、token）按 16 个 dev 状态的读数核对，未经自动晋升流程"
           },
           "keep": "score_only 是实测读数，保留；activation 记录以本条为准"
+        },
+        "reverification": {
+          "status": "pending",
+          "condition": "重新启用 v3-g4 前必须在 16 dev 全量回放复现 13:03 报告 candidate_slice（best_rate >= 0.1875 或 utility_mean >= 0.94802 - 0.02）；不成立则撤销候选资格（status 置 rejected）",
+          "parent": "v2",
+          "checkpoint": "下次 C 线全量打分，或任何针对 v3-g4 的重新启用凭据审查",
+          "baseline": {
+            "best_rate": 0.1875,
+            "utility_mean": 0.94802,
+            "records": 16,
+            "report": "state/prompt_evolution/submission_score-2026-11-27T130322_0000-C.json"
+          },
+          "backfilled_at": "2026-11-28T09:37:56+00:00",
+          "backfill": true,
+          "note": "13:25 的误启用已于 13:27 退回，原 verification 置 cancelled，等于没有约束；本条为该候选补挂的重新启用门槛，未获用户批准前 v3-g4 保持候选、不启用"
         }
       },
       "chars": 696,

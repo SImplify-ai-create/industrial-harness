@@ -670,7 +670,8 @@ def verify_and_guard(start_version):
                                  credential=prompt_registry.make_credential(
                                      start_version, "rollback", "source_verify",
                                      "引证质检不成立，回滚到本轮起点",
-                                     reason="; ".join(result["problems"][:3]) or "source verification failed"))
+                                     reason="; ".join(result["problems"][:3]) or "source verification failed",
+                                     verification=prompt_registry.rollback_verification(start_version, root=PR_DIR)))
         prompt_registry.record_metrics(active, {"rolled_back": {"at": now(), "reason": "source verification failed"}},
                                        root=PR_DIR)
         release_claims(active)

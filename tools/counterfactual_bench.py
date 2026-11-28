@@ -20,12 +20,14 @@ import argparse
 import hashlib
 import importlib
 import json
+import os
 import shutil
 import sys
 import time
 from pathlib import Path
 
-DEFAULT_PKG = Path(r"D:\信我全队\20261125-harnessv2\20261125-qwen训练\cpu-a-guide-20261110-v1")
+# 起点包根目录只从环境变量取，仓库里不携带任何本机绝对路径
+DEFAULT_PKG = Path(os.environ.get("CONTEST_PKG_ROOT", "")) / "cpu-a-guide-20261110-v1"
 DEFAULT_PKG_ROOT = DEFAULT_PKG.parent
 OUT_DIR = Path(__file__).resolve().parents[1] / "benchmarks" / "decision"
 ARTIFACTS = Path(__file__).resolve().parents[1] / "artifacts" / "counterfactual"

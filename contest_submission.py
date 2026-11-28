@@ -455,6 +455,22 @@ def _ledger_outcomes(rows, dataset_key, limit=5):
     return view[-limit:]
 
 
+def _consecutive_degenerate(rows, dataset_key, current_degenerate):
+    """本线连续退化轮数：从最近一条往前数 decision_status=回退 的连续行，当前轮也退化时 +1。
+
+    只统计本线的行（其他线的行不计数也不打断）；遇到非退化行即停。
+    结果写进账本与 selection：连续多轮退化在运行记录里单独可见，不被逐轮"正常回退"的叙述淹没。
+    """
+    streak = 0
+    for row in reversed([r for r in rows
+                         if r.get("stage") == LEDGER_STAGE and r.get("dataset_key") == dataset_key]):
+        if row.get("decision_status") == "model_reply_invalid_fallback":
+            streak += 1
+        else:
+            break
+    return streak + (1 if current_degenerate else 0)
+
+
 def _recipe_for(key, trial, datasets):
     """一条试验的完整配方：本线固定配方，加上该试验自选的截顶与分组均衡。"""
     recipe = dict(RECIPE[key])
@@ -534,7 +550,8 @@ def train(rnd):
     work.mkdir(parents=True, exist_ok=True)
     # 平台先恢复上一轮保存的状态：账本里的历史结局从这里读，本轮结局稍后追加回去。
     state = Path(rnd.state_workspace(str(work / "state")))
-    ledger_outcomes = _ledger_outcomes(_ledger_rows(state), key)
+    ledger_rows = _ledger_rows(state)
+    ledger_outcomes = _ledger_outcomes(ledger_rows, key)
     datasets = _load_public(rnd, config, cache_dir=str(state / "data_cache"))
     parent_path, seed, data_summary = _public_summary(rnd, config, datasets)
     parent = Model.load(parent_path)
@@ -610,6 +627,7 @@ def train(rnd):
         select_receipt = select_receipts[-1]
         call_ids.extend(receipt.call_id for receipt in select_receipts)
     reasks = len(call_ids) - (2 if trials else 1)
+    degenerate_streak = _consecutive_degenerate(ledger_rows, key, degenerate is not None)
     chosen = next((item for item in trials if choice == "trial:%d" % item["index"]), None)
     status = "agent_candidate" if chosen else "agent_rollback" if choice == "parent" else "agent_restore_earlier"
     trial_view = [{name: item[name] for name in ("index", "config", "metric", "weight_migration", "training_seconds")}
@@ -676,6 +694,7 @@ def train(rnd):
         "parent_local_metric": parent_metric,
         "trial_local_metrics": {str(item["index"]): item["metric"] for item in trials},
         "platform_delta": platform_delta,
+        "consecutive_degenerate_rounds": degenerate_streak,
         "parent_metric_source": "start.current_validation", "candidate_metric_source": "candidate_response.summary.metrics",
         "note": "取舍发生在训练之后、提交之前，依据各试验在公开验证集上的本地指标；没有自动闸门或 min_delta",
     }
@@ -687,7 +706,8 @@ def train(rnd):
                   "candidate_artifact_id": submitted["artifact_id"] if submitted else None,
                   "parent_metric": parent_metric, "candidate_metric": candidate_metric, "platform_delta": platform_delta,
                   "decision_status": decision_status, **provenance,
-                  "model_call_id": call_ids[0], "model_call_ids": call_ids, "corrective_reasks": reasks}
+                  "model_call_id": call_ids[0], "model_call_ids": call_ids, "corrective_reasks": reasks,
+                  "consecutive_degenerate_rounds": degenerate_streak}
     if degenerate is not None:
         ledger_row["model_reply_excerpt"] = degenerate[:500]
     with (state / LEDGER_NAME).open("a", encoding="utf-8") as stream:

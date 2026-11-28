@@ -47,7 +47,8 @@ import contest_submission as cs  # noqa: E402
 from baselines.model import Model  # noqa: E402
 from baselines.train import metrics, train_run  # noqa: E402
 
-PKG = Path(os.environ.get("CONTEST_PKG_ROOT", r"D:\信我全队\20261125-harnessv2\20261125-qwen训练"))
+# 起点包根目录只从环境变量取，仓库里不携带任何本机绝对路径
+PKG = Path(os.environ.get("CONTEST_PKG_ROOT", ""))
 CONFIG = {"A": "cpu-a-guide-20261110-v1", "B": "cpu-b-rul-20261110-v1", "C": "cpu-c-guide-20261110-v1"}
 OUT_DIR = ROOT / "benchmarks" / "submission"
 DEFAULT_RUN = "outputs/raw_agent_10_%s"

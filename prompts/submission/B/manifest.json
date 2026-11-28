@@ -501,7 +501,7 @@
       "changelog": "手工登记候选（冻结期不启用）：旧句来自早期单次实测：分组均衡为真 7 个、假 3 个，不是一边倒；target_cap 10 个父状态全取 500；学习率 0.005 在 8 个 dev 父状态里 6 个最优、0.003 两个，续训 2–8 轮为主。v2-g3 把 0.003 与 0.005 并列，三个状态漏排了 0.005。",
       "metrics": {
         "parent": "v1",
-        "status": "candidate",
+        "status": "active",
         "registered_by": "operator",
         "supersedes": [
           "B 线：按轴承分组均衡优于不均衡（RMSE 631 对 616），target_cap 影响大，值得同轮对比。",
@@ -599,6 +599,21 @@
           "reason": "B 线全量打分报告 state/prompt_evolution/submission_score-2026-11-28T004922_0000-B.json",
           "at": "2026-11-28T01:08:43+00:00",
           "frozen": false
+        },
+        "verification": {
+          "status": "pending",
+          "condition": "下次 B 线 16 dev 全量回放：best_rate >= 0.6875 且 utility_mean >= 0.94393 - 0.02；不成立退回 v1",
+          "parent": "v1",
+          "checkpoint": "下次 B 线全量打分（tools/evolve_submission.py --line B）或平台试运行账本复盘",
+          "baseline": {
+            "best_rate": 0.6875,
+            "utility_mean": 0.94393,
+            "records": 16,
+            "report": "state/prompt_evolution/submission_score-2026-11-27T130648_0000-B.json"
+          },
+          "backfilled_at": "2026-11-28T09:37:56+00:00",
+          "backfill": true,
+          "note": "v2-g4 于 2026-11-28T01:08:43 人工激活（当时经临时删冻结文件绕闸门，见账本 freeze_gate_bypass 行），激活时未挂复验条件；本条为事后补挂的兜底约束"
         }
       },
       "chars": 694,

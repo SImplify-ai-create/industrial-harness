@@ -19,7 +19,8 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-DEFAULT_PKG = os.environ.get("CONTEST_PKG_ROOT", r"D:\信我全队\20261125-harnessv2\20261125-qwen训练")
+# 数据包根目录只从环境变量取，仓库里不携带任何本机绝对路径
+DEFAULT_PKG = os.environ.get("CONTEST_PKG_ROOT", "")
 OUT_DIR = Path(__file__).resolve().parents[1] / "benchmarks" / "decision"
 DEFAULT_SOURCES = [str(Path(DEFAULT_PKG) / "cpu-a-guide-20261110-v1" / "decision-data" / "records.jsonl"),
                    str(OUT_DIR / "counterfactual.jsonl")]

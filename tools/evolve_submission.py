@@ -93,8 +93,12 @@ def use_root(root):
 
 
 def freeze_active():
-    """冻结期间只登记候选与分数，任何候选都不改 active（规则落地/实验验证期间用）。"""
-    return Path(FREEZE).exists()
+    """冻结期间只登记候选与分数，任何候选都不改 active（规则落地/实验验证期间用）。
+
+    状态以知识账本记账 + 文件存在性与 sha 校验为准：文件缺失、被改或与账本失配都判异常
+    （删除文件不再等于解冻），冻结/解冻只能走 --freeze / --unfreeze 显式记账路径。
+    """
+    return pr.is_frozen(ROOT)
 
 
 def report_name(stem):
@@ -667,7 +671,8 @@ def verify_and_guard(start_version):
     if not ok and active != start_version:
         pr.activate(start_version, root=PR_DIR, credential=pr.make_credential(
             start_version, "rollback", "source_verify",
-            "引证质检不成立，回滚到本轮起点", reason="; ".join(result["problems"][:3]) or "source verification failed"))
+            "引证质检不成立，回滚到本轮起点", reason="; ".join(result["problems"][:3]) or "source verification failed",
+            verification=pr.rollback_verification(start_version, root=PR_DIR)))
         pr.record_metrics(active, {"rolled_back": {"at": ep.now(), "reason": "source verification failed"}},
                           root=PR_DIR)
         ep.release_claims(active, root=PR_DIR)
@@ -688,7 +693,11 @@ def recheck_pending(version, current_score, manifest, slice_ids):
     verification = (entry.get("metrics") or {}).get("verification")
     if not isinstance(verification, dict) or verification.get("status") != "pending":
         return None
-    outcome = pg.evaluate_verification(verification, current_score)
+    outcome = pg.evaluate_verification(verification, current_score) \
+        if (verification.get("baseline") or {}).get("best_rate") is not None else None
+    if outcome is None:
+        # 无机读基线的复验条件（人工/回退登记）：条件仍挂账，等带读数的下一次登记再机读兑现
+        return None
     if outcome["ok"]:
         pr.record_metrics(version, {"verification": {**verification, "status": "passed",
                                                      "checked_at": ep.now(), "result": outcome}}, root=PR_DIR)
@@ -701,7 +710,8 @@ def recheck_pending(version, current_score, manifest, slice_ids):
     if rolled:
         pr.activate(parent, root=PR_DIR, credential=pr.make_credential(
             parent, "rollback", "checkpoint_recheck", "检查点复验条件不成立，退回 parent",
-            reason=json.dumps(outcome, ensure_ascii=False)))
+            reason=json.dumps(outcome, ensure_ascii=False),
+            verification=pr.rollback_verification(parent, root=PR_DIR)))
     ep.append_jsonl(LEDGER, {"ts": ep.now(), "action": "submission_prompt_verification_failed",
                              "channel": CHANNEL, "line": LINE, "from": version, "to": parent,
                              "condition": verification.get("condition"), "result": outcome})
@@ -718,7 +728,8 @@ def score_versions(versions, eval_size, line=None):
     """
     use_line(line)
     rows = load_bench()
-    dev = sorted((row for row in rows if row["split"] == "dev"),
+    # split 缺省视为 dev：仓库发布版 bench 已脱敏（只含 dev 记录、不带 split 标注）
+    dev = sorted((row for row in load_bench() if row.get("split", "dev") == "dev"),
                  key=lambda row: (hashlib.sha256(row["id"].encode()).hexdigest(), row["id"]))
     slice_rows = dev[:eval_size or None]
     evaluator = Evaluator()
@@ -779,14 +790,11 @@ def run(argv=None):
         use_root(args.root)
         vs.use_root(args.root)
     if args.freeze or args.unfreeze:
-        target = Path(FREEZE)
+        # 显式记账路径：冻结/解冻都写知识账本（含文件 sha），文件缺失或与账本失配会被 freeze_state 拒绝。
         if args.freeze:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(json.dumps({"at": ep.now(), "by": "operator",
-                                          "reason": "规则落地/实验验证期间冻结自动晋升"}, ensure_ascii=False) + "\n",
-                              encoding="utf-8")
+            pr.freeze(by="operator", reason="规则落地/实验验证期间冻结自动晋升", root=ROOT)
         else:
-            target.unlink(missing_ok=True)
+            pr.unfreeze(by="operator", reason="人工复核后解除冻结", root=ROOT)
         return ep._emit({"status": "frozen" if args.freeze else "unfrozen", "channel": CHANNEL,
                          "freeze": freeze_active()})
     lines = [args.line] if args.line else list(LINES)
@@ -828,8 +836,9 @@ def evolve_line(args, line):
     print("[trigger] %s due: %s | active=%s" % (line, ", ".join(changed), current_fp["active"]), flush=True)
 
     rows = load_bench()
-    dev = [row for row in rows if row["split"] == "dev"]
-    test = [row for row in rows if row["split"] == "test"]
+    # split 缺省视为 dev：仓库发布版 bench 已脱敏（只含 dev 记录、不带 split 标注）
+    dev = [row for row in rows if row.get("split", "dev") == "dev"]
+    test = [row for row in rows if row.get("split") == "test"]
     if not dev:
         raise SystemExit("提交基准没有 dev 记录")
     slice_rows = sorted(dev, key=lambda row: (hashlib.sha256(row["id"].encode()).hexdigest(), row["id"]))[

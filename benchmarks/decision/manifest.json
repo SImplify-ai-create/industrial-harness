@@ -2,21 +2,21 @@
   "format": "harness.decision-bench.v1",
   "source": {
     "paths": [
-      "D:\\信我全队\\20261125-harnessv2\\20261125-qwen训练\\cpu-a-guide-20261110-v1\\decision-data\\records.jsonl",
-      "D:\\信我全队\\harness\\benchmarks\\decision\\counterfactual.jsonl"
+      "20261125-harnessv2\\20261125-qwen训练\\cpu-a-guide-20261110-v1\\decision-data\\records.jsonl",
+      "harness\\benchmarks\\decision\\counterfactual.jsonl"
     ],
     "records": 311,
-    "sha256": "sha256:f1725d8eeefe85a1f4bde9fb0bae360f9f96218ec1161557d2be0ebdd3ed9636"
+    "sha256": "sha256:8084a53f7409eefcb3aa2bd2faa81dfd31dd9e25755636e5024c5950675245a4"
   },
   "sources": [
     {
-      "path": "D:\\信我全队\\20261125-harnessv2\\20261125-qwen训练\\cpu-a-guide-20261110-v1\\decision-data\\records.jsonl",
+      "path": "20261125-harnessv2\\20261125-qwen训练\\cpu-a-guide-20261110-v1\\decision-data\\records.jsonl",
       "sha256": "sha256:33422a9493bd329ce98b994e2fa160e86aadea354df62392495efb19d214cd8e",
       "records": 8
     },
     {
-      "path": "D:\\信我全队\\harness\\benchmarks\\decision\\counterfactual.jsonl",
-      "sha256": "sha256:4ef96964afbb1fac11d9baf297f43cb709de1cd24a67f1ee5047895f4e99f3af",
+      "path": "harness\\benchmarks\\decision\\counterfactual.jsonl",
+      "sha256": "sha256:ba9169af6fe773f8b1f18136afe89c4e72b055b99120f532a56405a7075ad9a7",
       "records": 354
     }
   ],
@@ -76,5 +76,6 @@
     "status": "open",
     "reason": "基准 311 条 / 111 个观测，test 57 条（要求 ≥20 且总量 ≥90），test gold={'reweight': 6, 'continue': 24, 'widen_and_reweight': 9}"
   },
-  "created_at": "2026-11-26T10:36:43+00:00"
+  "created_at": "2026-11-26T10:36:43+00:00",
+  "sanitized": "仓库发布版已脱敏：source 路径相对化、counterfactual.jsonl 的 meta.start_checkpoint 去掉本机盘符前缀（sha 随之更新）；本地全量原始版不随仓库发布"
 }

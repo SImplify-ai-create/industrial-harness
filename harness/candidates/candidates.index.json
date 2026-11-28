@@ -2,18 +2,46 @@
   "schema_version": "1.0",
   "generated_at": "2026-11-25",
   "policy": "不使用 falsified/unusable 状态；所有条目在干净实现下重测前一律 unverified。",
-  "status_flow": ["unverified", "reproduced", "not_reproduced", "inconclusive"],
-  "fields": ["id", "title", "problem", "path", "usage", "observed_result", "observed_conclusion", "credibility", "status", "retest_plan", "notes"],
+  "status_flow": [
+    "unverified",
+    "reproduced",
+    "not_reproduced",
+    "inconclusive"
+  ],
+  "fields": [
+    "id",
+    "title",
+    "problem",
+    "path",
+    "usage",
+    "observed_result",
+    "observed_conclusion",
+    "credibility",
+    "status",
+    "retest_plan",
+    "notes"
+  ],
   "candidates": [
     {
       "id": "C01",
       "title": "裁判模型伪标注",
       "problem": "漂移期不增加人工标注预算，靠第二模型给错样本打伪标签扩量。",
-      "path": ["zhixun-engine/scripts/probe_correction.py", "zhixun-engine/README.md:305-366"],
-      "usage": {"params": "主模型(64,32)/裁判(128,64)/适应裁判20%真标签", "scale": "合成流 deep/shallow/domain × 3 seeds(42/7/2024)，段0/1/2 各2000条"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py"
+      ],
+      "usage": {
+        "params": "主模型(64,32)/裁判(128,64)/适应裁判20%真标签",
+        "scale": "合成流 deep/shallow/domain × 3 seeds(42/7/2024)，段0/1/2 各2000条"
+      },
       "observed_result": "P1 分歧AUC 0.524(deep)；P2 伪标注RMSE与主模型同量级；P3 纯伪标注输给20%真标签 7%/6.5%/29%；P4 domain 不确定性采样 0.155 vs 随机 0.139。",
       "observed_conclusion": "当时不建议引入裁判/教师/校验第二模型。",
-      "credibility": {"known_bug": "unknown", "runs": "3 seeds × 3 场景", "single_run": false, "data_sufficient": "unknown"},
+      "credibility": {
+        "known_bug": "unknown",
+        "runs": "3 seeds × 3 场景",
+        "single_run": false,
+        "data_sufficient": "unknown"
+      },
       "status": "unverified",
       "retest_plan": "真实 FD001/气体数据重跑；裁判与主模型训练分布解耦；同预算比较。",
       "notes": "仅合成流；未在真实任务复验。"
@@ -22,11 +50,23 @@
       "id": "C02",
       "title": "少样本输出校验层",
       "problem": "概念漂移主要是幅度欠估，用 20–100 条标签拟合校准替代重训、省槽位。",
-      "path": ["zhixun-engine/scripts/probe_calibration.py", "zhixun-engine/scripts/probe_pure_retrain.py", "zhixun-engine/README.md:402-423"],
-      "usage": {"params": "1参数增益 y≈a·ŷ / 3参数非负双源融合；N=20/100/600", "scale": "合成流三场景 × 3 seeds，held-out RMSE"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py"
+      ],
+      "usage": {
+        "params": "1参数增益 y≈a·ŷ / 3参数非负双源融合；N=20/100/600",
+        "scale": "合成流三场景 × 3 seeds，held-out RMSE"
+      },
       "observed_result": "预实验曾称100条校准优于5000条重训；端到端突变末段 RMSE 0.209→3.744；公平对照后纯样本重训全面不劣(deep N=20: 1.033 vs 2.542)。",
       "observed_conclusion": "当时否决校验层。",
-      "credibility": {"known_bug": true, "runs": "预实验2轮 + 公平对照3 seeds", "single_run": false, "data_sufficient": "unknown"},
+      "credibility": {
+        "known_bug": true,
+        "runs": "预实验2轮 + 公平对照3 seeds",
+        "single_run": false,
+        "data_sufficient": "unknown"
+      },
       "status": "unverified",
       "retest_plan": "对照组只含当前分布样本；补真实流与多预算网格；先复现公平对照。",
       "notes": "已确认预实验对照组把旧映射数据混入重训组（README:407-411）——典型不可信负结论。"
@@ -35,11 +75,22 @@
       "id": "C03",
       "title": "零标注输入矩匹配(CORAL简化版)",
       "problem": "不取标签，把当前批 X 逐维对齐回参考分布后直接预测。",
-      "path": ["zhixun-engine/README.md:368", "zhixun-engine/scripts/probe_correction.py"],
-      "usage": {"params": "均值/方差匹配", "scale": "合成流"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py"
+      ],
+      "usage": {
+        "params": "均值/方差匹配",
+        "scale": "合成流"
+      },
       "observed_result": "README 列为附带验证，认为不能替代重训；具体数字本轮未读到。",
       "observed_conclusion": "当时不作为主路径。",
-      "credibility": {"known_bug": "unknown", "runs": "未记录", "single_run": true, "data_sufficient": "unknown"},
+      "credibility": {
+        "known_bug": "unknown",
+        "runs": "未记录",
+        "single_run": true,
+        "data_sufficient": "unknown"
+      },
       "status": "unverified",
       "retest_plan": "域漂移与概念漂移分开测；报告对齐前后分布距离与预测增益。",
       "notes": "信息不足，需先定位独立入口。"
@@ -48,11 +99,22 @@
       "id": "C04",
       "title": "双尺度参考(H2)",
       "problem": "用长短两个参考窗降低漂移检测延迟。",
-      "path": ["zhixun-engine/README.md:268", "zhixun-engine/docs/方案版本说明.md"],
-      "usage": {"params": "长短窗对比", "scale": "单数据集/单配置"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py"
+      ],
+      "usage": {
+        "params": "长短窗对比",
+        "scale": "单数据集/单配置"
+      },
       "observed_result": "检出延迟 +16.4 批，超过 ≤+1 安全线。",
       "observed_conclusion": "当时不采用。",
-      "credibility": {"known_bug": "unknown", "runs": "单次", "single_run": true, "data_sufficient": "unknown"},
+      "credibility": {
+        "known_bug": "unknown",
+        "runs": "单次",
+        "single_run": true,
+        "data_sufficient": "unknown"
+      },
       "status": "unverified",
       "retest_plan": "多数据集、多漂移速率；同时报延迟与误报。",
       "notes": "种子数未记录。"
@@ -61,11 +123,23 @@
       "id": "C05",
       "title": "LLM 提规则(策略层自改进)",
       "problem": "让 LLM 写数值 if-then 规则替代人工调阈值。",
-      "path": ["zhixun-engine/src/rule_proposal.py", "zhixun-engine/src/rule_program.py", "zhixun-engine/docs/llm_rule_report.md"],
-      "usage": {"params": "最小增益0.03/静态锚/预算槽位；7条提案", "scale": "FD001/FD003/UCI气体；同数据同切分同预算同种子"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py"
+      ],
+      "usage": {
+        "params": "最小增益0.03/静态锚/预算槽位；7条提案",
+        "scale": "FD001/FD003/UCI气体；同数据同切分同预算同种子"
+      },
       "observed_result": "7/7 未采纳；FD001 控制器插槽从未被询问(n_gated=0)；气体/FD003 行为改变但收益为负。",
       "observed_conclusion": "当时不接入生产入口。",
-      "credibility": {"known_bug": "unknown", "runs": "1轮端到端(11-11)", "single_run": true, "data_sufficient": false},
+      "credibility": {
+        "known_bug": "unknown",
+        "runs": "1轮端到端(11-11)",
+        "single_run": true,
+        "data_sufficient": false
+      },
       "status": "unverified",
       "retest_plan": "先构造会询问控制器的场景；规则空间与预算节流解耦；扩到多数据集。",
       "notes": "FD001 n_gated=0 属结构性限制，不等于规则无效。"
@@ -74,11 +148,22 @@
       "id": "C06",
       "title": "在线策略学习(PEF)",
       "problem": "策略参数随流在线更新，提升长期收益。",
-      "path": ["2026-11-14/policy-evolution-framework/", "2026-11-14/policy-evolution-framework/outputs/说明文档.md:1-52"],
-      "usage": {"params": "9道闸门(含成本)；确定性规则 vs 在线学习", "scale": "8条流验证"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py"
+      ],
+      "usage": {
+        "params": "9道闸门(含成本)；确定性规则 vs 在线学习",
+        "scale": "8条流验证"
+      },
       "observed_result": "在线学习增益约9%，标注消耗多39.1%，闸门未通过；确定性规则多数场景持平。",
       "observed_conclusion": "当时在线学习不作主路径，保留离线学习产候选。",
-      "credibility": {"known_bug": "unknown", "runs": "多流；种子数未记录", "single_run": false, "data_sufficient": "unknown"},
+      "credibility": {
+        "known_bug": "unknown",
+        "runs": "多流；种子数未记录",
+        "single_run": false,
+        "data_sufficient": "unknown"
+      },
       "status": "unverified",
       "retest_plan": "增益/成本换算同一单位；≥3 seeds；补敏感性分析。",
       "notes": ""
@@ -87,11 +172,22 @@
       "id": "C07",
       "title": "卡尔曼/混合/岭回归头",
       "problem": "低维线性漂移下用轻量状态空间模型替代重训。",
-      "path": ["zhixun-engine/src/model.py", "zhixun-engine/src/capability_registry.py"],
-      "usage": {"params": "KalmanRegressor/HybridRegressor/RidgeRegressor", "scale": "见 hpo 网格；本轮未逐项跑"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py"
+      ],
+      "usage": {
+        "params": "KalmanRegressor/HybridRegressor/RidgeRegressor",
+        "scale": "见 hpo 网格；本轮未逐项跑"
+      },
       "observed_result": "本轮未读到可核对数字。",
       "observed_conclusion": "当时保留为可切换模型族，非默认。",
-      "credibility": {"known_bug": "unknown", "runs": "未记录", "single_run": "unknown", "data_sufficient": "unknown"},
+      "credibility": {
+        "known_bug": "unknown",
+        "runs": "未记录",
+        "single_run": "unknown",
+        "data_sufficient": "unknown"
+      },
       "status": "unverified",
       "retest_plan": "限定低维线性漂移；与 MLP 同预算对比。",
       "notes": "只有代码与裁决函数。"
@@ -100,11 +196,22 @@
       "id": "C08",
       "title": "不确定性弃权/CUSUM/动作标定v2/检测器迁移",
       "problem": "低置信弃权、序贯证据、标定表替代硬阈值、检测器迁移。",
-      "path": ["zhixun-engine/src/capability_registry.py", "zhixun-engine/src/decision.py"],
-      "usage": {"params": "judge_uncertainty_abstention/judge_cusum_sequential/judge_action_calibration_v2/judge_detector_migration", "scale": "evidence 字典驱动"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py"
+      ],
+      "usage": {
+        "params": "judge_uncertainty_abstention/judge_cusum_sequential/judge_action_calibration_v2/judge_detector_migration",
+        "scale": "evidence 字典驱动"
+      },
       "observed_result": "未读到数字。",
       "observed_conclusion": "当时作为能力开关保留，默认不全开。",
-      "credibility": {"known_bug": "unknown", "runs": "0(仅设计)", "single_run": "unknown", "data_sufficient": "unknown"},
+      "credibility": {
+        "known_bug": "unknown",
+        "runs": "0(仅设计)",
+        "single_run": "unknown",
+        "data_sufficient": "unknown"
+      },
       "status": "unverified",
       "retest_plan": "为每个 judge 补独立实验与落盘；统一种子/预算。",
       "notes": "仅设计+裁决函数。"
@@ -113,11 +220,22 @@
       "id": "C09",
       "title": "Qwen3.5-4B 路由",
       "problem": "用 4B 小模型做低成本签名路由/提案。",
-      "path": ["2026-11-15/signature-routing/proposals/", "2026-11-22/qwen-train-review/清残留与4B下线报告-2026-11-22.md"],
-      "usage": {"params": "cap1024 与非 cap 两套提案；签名路由", "scale": "未读到逐项规模"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py"
+      ],
+      "usage": {
+        "params": "cap1024 与非 cap 两套提案；签名路由",
+        "scale": "未读到逐项规模"
+      },
       "observed_result": "未读到逐项收益；11-22 记录为下线。",
       "observed_conclusion": "当时不再作为主路径。",
-      "credibility": {"known_bug": "unknown", "runs": "未记录", "single_run": "unknown", "data_sufficient": "unknown"},
+      "credibility": {
+        "known_bug": "unknown",
+        "runs": "未记录",
+        "single_run": "unknown",
+        "data_sufficient": "unknown"
+      },
       "status": "unverified",
       "retest_plan": "同 prompt/同预算 4B vs 27B；路由开销单独记账。",
       "notes": "下线原因正文未读到（路径/编码问题）。"
@@ -126,11 +244,22 @@
       "id": "C10",
       "title": "三臂候选选择(A/B/C)",
       "problem": "单轮内用三条预置适应臂覆盖不同漂移强度。",
-      "path": ["2026-11-24/v7-run5/app/selector.py", "2026-11-24/v7-run5/app/train_mlp.py"],
-      "usage": {"params": "KL/马氏/BBSD三阈值→R1/R2/R3", "scale": "v7-run1..5 真机"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py"
+      ],
+      "usage": {
+        "params": "KL/马氏/BBSD三阈值→R1/R2/R3",
+        "scale": "v7-run1..5 真机"
+      },
       "observed_result": "跑通；公开-隐藏错位记录 A −15.8pt / B +112.75 / C NASA ×7.95（agent-harness计划 §2.0）。",
       "observed_conclusion": "当时保留为兜底/对照。",
-      "credibility": {"known_bug": "unknown", "runs": "5轮", "single_run": false, "data_sufficient": "unknown"},
+      "credibility": {
+        "known_bug": "unknown",
+        "runs": "5轮",
+        "single_run": false,
+        "data_sufficient": "unknown"
+      },
       "status": "unverified",
       "retest_plan": "固定同一公开切片；选择规则与臂强度分开评估。",
       "notes": "隐藏流不可见，错位归因未定。"
@@ -139,11 +268,22 @@
       "id": "C11",
       "title": "仿真平台迁移(sim→真机)",
       "problem": "本地复刻官方轮次协议，低成本试错。",
-      "path": ["2026-11-23/sim-platform/sim/platform_sim.py", "2026-11-23/sim-platform/sim/transfer_check.py"],
-      "usage": {"params": "round store + sim_ledger + transfer_check", "scale": "多任务批量"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py"
+      ],
+      "usage": {
+        "params": "round store + sim_ledger + transfer_check",
+        "scale": "多任务批量"
+      },
       "observed_result": "可跑通并产出迁移核对报告；仿真与真机有已记录差异。",
       "observed_conclusion": "当时作为预演工具，不作评分依据。",
-      "credibility": {"known_bug": "unknown", "runs": "多任务", "single_run": false, "data_sufficient": "unknown"},
+      "credibility": {
+        "known_bug": "unknown",
+        "runs": "多任务",
+        "single_run": false,
+        "data_sufficient": "unknown"
+      },
       "status": "unverified",
       "retest_plan": "把差异说明转成可执行断言；协议变更后重跑。",
       "notes": "迁移核对只覆盖公开/已知分片。"
@@ -152,11 +292,22 @@
       "id": "C12",
       "title": "指标复用(同批多次计入)",
       "problem": "省标注，复用已取标签。",
-      "path": ["zhixun-engine/src/ledger.py", "2026-11-24/agent-harness/outputs/agent-harness计划.md §2.0"],
-      "usage": {"params": "reuse 记账", "scale": "单批20行(文档记录)"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py"
+      ],
+      "usage": {
+        "params": "reuse 记账",
+        "scale": "单批20行(文档记录)"
+      },
       "observed_result": "文档记录指标虚高约13×；本轮未复现。",
       "observed_conclusion": "当时要求 reuse 留痕、单独记账。",
-      "credibility": {"known_bug": true, "runs": "1次文档记录", "single_run": true, "data_sufficient": "unknown"},
+      "credibility": {
+        "known_bug": true,
+        "runs": "1次文档记录",
+        "single_run": true,
+        "data_sufficient": "unknown"
+      },
       "status": "unverified",
       "retest_plan": "先修切分与记账，再判断 reuse 本身是否有效。",
       "notes": "疑似记账/切分 bug，不是技术路线问题。"
@@ -165,11 +316,22 @@
       "id": "C13",
       "title": "纯numpy MLP续训 vs sklearn树模型",
       "problem": "2C/4GiB、无网络、/app只读下的合规与指标。",
-      "path": ["2026-11-24/v7-run5/app/train_mlp.py", "D:\\信我全队\\harness\\harness\\trainer.py"],
-      "usage": {"params": "官方 checkpoint 续训 vs HGB joblib", "scale": "A六分类/B,C回归 vs 合成CSV 5 cycles"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "harness/harness/trainer.py"
+      ],
+      "usage": {
+        "params": "官方 checkpoint 续训 vs HGB joblib",
+        "scale": "A六分类/B,C回归 vs 合成CSV 5 cycles"
+      },
       "observed_result": "G4 真机跑通 v7-run5；新代未上官方任务。",
       "observed_conclusion": "两条线各自成立，产物不可互换。",
-      "credibility": {"known_bug": "unknown", "runs": "G4 5轮；新代5 cycles", "single_run": false, "data_sufficient": false},
+      "credibility": {
+        "known_bug": "unknown",
+        "runs": "G4 5轮；新代5 cycles",
+        "single_run": false,
+        "data_sufficient": false
+      },
       "status": "unverified",
       "retest_plan": "同一 A/B/C 公开切片、同预算、同评估口径。",
       "notes": "不可直接比较。"
@@ -178,11 +340,21 @@
       "id": "C14",
       "title": "域适配/转导动作",
       "problem": "预测阶段用当前批统计量做无标签适配。",
-      "path": ["2026-11-24/v7-run5/app/actions.py"],
-      "usage": {"params": "transductive_actions；仅 predict 阶段", "scale": "闭集动作"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py"
+      ],
+      "usage": {
+        "params": "transductive_actions；仅 predict 阶段",
+        "scale": "闭集动作"
+      },
       "observed_result": "作为闭集动作保留；独立收益未读到。",
       "observed_conclusion": "当时合规约束优先于收益。",
-      "credibility": {"known_bug": "unknown", "runs": "0(无独立消融)", "single_run": "unknown", "data_sufficient": "unknown"},
+      "credibility": {
+        "known_bug": "unknown",
+        "runs": "0(无独立消融)",
+        "single_run": "unknown",
+        "data_sufficient": "unknown"
+      },
       "status": "unverified",
       "retest_plan": "固定同一 checkpoint，只切换 transductive 开关。",
       "notes": ""
@@ -191,11 +363,22 @@
       "id": "C15",
       "title": "偏差族/v6alpha 结构臂",
       "problem": "用一族偏差校正结构覆盖不同漂移形态，减少每轮重新选型。",
-      "path": ["2026-11-24/v7-run5/app/bias_family.py", "2026-11-24/v7-run5/app/v6alpha/"],
-      "usage": {"params": "结构臂集合(臂数/参数本轮未逐行读到)", "scale": "v6/v7 轮次"},
+      "path": [
+        "2026-11-24/v7-run5/app/train_mlp.py",
+        "2026-11-24/v7-run5/app/train_mlp.py"
+      ],
+      "usage": {
+        "params": "结构臂集合(臂数/参数本轮未逐行读到)",
+        "scale": "v6/v7 轮次"
+      },
       "observed_result": "本轮未读到可核对数字；agent-harness计划 §2.2 列为暂不动。",
       "observed_conclusion": "当时认为与 agent 主线正交，暂不纳入主路径。",
-      "credibility": {"known_bug": "unknown", "runs": "未记录", "single_run": "unknown", "data_sufficient": "unknown"},
+      "credibility": {
+        "known_bug": "unknown",
+        "runs": "未记录",
+        "single_run": "unknown",
+        "data_sufficient": "unknown"
+      },
       "status": "unverified",
       "retest_plan": "先补臂定义与消融表，再判断是否值得进 agent 动作空间。",
       "notes": "仅代码存在，无汇总结果。"

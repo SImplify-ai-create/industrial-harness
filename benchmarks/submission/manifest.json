@@ -1,6 +1,6 @@
 {
   "format": "harness.submission-bench.v2",
-  "bench_sha256": "sha256:0b25504d31647d02bdb4809cef2a07484218e8d24ba4c04909eb87a2cef60c1f",
+  "bench_sha256": "sha256:0c6aa1a85ad9742b9e90e31971ec81e6756620fadbb9f10b93dd4a446c2eaf72",
   "space_sha256": "842b221fe942cc9a",
   "space": {
     "allowed": {
@@ -227,14 +227,11 @@
     "class_weight_factor": "A line: 12 listed vectors, one curve each; all-ones maps to the base curve"
   },
   "protocol": "plan/select two-phase; outcomes derived from per-epoch public validation curves",
-  "records": 60,
+  "records": 48,
   "counts": {
     "A/dev": 16,
-    "A/test": 4,
-    "B/test": 4,
     "B/dev": 16,
-    "C/dev": 16,
-    "C/test": 4
+    "C/dev": 16
   },
   "chains": [
     1,
@@ -245,29 +242,23 @@
       "sub-A-r01",
       "sub-A-r02",
       "sub-A-r03",
-      "sub-A-r04",
       "sub-A-r05",
       "sub-A-r06",
       "sub-A-r07",
-      "sub-A-r08",
       "sub-A-r09",
       "sub-A-r10",
       "sub-A2-r01",
       "sub-A2-r02",
       "sub-A2-r03",
       "sub-A2-r04",
-      "sub-A2-r05",
       "sub-A2-r06",
       "sub-A2-r07",
       "sub-A2-r08",
-      "sub-A2-r09",
-      "sub-A2-r10"
+      "sub-A2-r09"
     ],
     "B": [
-      "sub-B-r01",
       "sub-B-r02",
       "sub-B-r03",
-      "sub-B-r04",
       "sub-B-r05",
       "sub-B-r06",
       "sub-B-r07",
@@ -275,59 +266,39 @@
       "sub-B-r09",
       "sub-B-r10",
       "sub-B2-r01",
-      "sub-B2-r02",
       "sub-B2-r03",
       "sub-B2-r04",
       "sub-B2-r05",
       "sub-B2-r06",
       "sub-B2-r07",
       "sub-B2-r08",
-      "sub-B2-r09",
       "sub-B2-r10"
     ],
     "C": [
       "sub-C-r01",
       "sub-C-r02",
-      "sub-C-r03",
       "sub-C-r04",
       "sub-C-r05",
       "sub-C-r06",
       "sub-C-r07",
       "sub-C-r08",
       "sub-C-r09",
-      "sub-C-r10",
       "sub-C2-r01",
-      "sub-C2-r02",
       "sub-C2-r03",
       "sub-C2-r04",
       "sub-C2-r05",
       "sub-C2-r06",
-      "sub-C2-r07",
       "sub-C2-r08",
       "sub-C2-r09",
       "sub-C2-r10"
     ]
   },
   "gold_select": {
-    "trial": 46,
-    "earlier": 7,
-    "parent": 7
+    "trial": 37,
+    "earlier": 5,
+    "parent": 6
   },
   "max_check_gap": 0.0,
-  "split_by": "parent state (20% of each line per chain by id hash, test sealed)",
-  "test_ids": [
-    "sub-A-r04",
-    "sub-A-r08",
-    "sub-A2-r05",
-    "sub-A2-r10",
-    "sub-B-r01",
-    "sub-B-r04",
-    "sub-B2-r02",
-    "sub-B2-r09",
-    "sub-C-r03",
-    "sub-C-r10",
-    "sub-C2-r02",
-    "sub-C2-r07"
-  ],
-  "created_at": "2026-11-27T12:59:56+00:00"
+  "created_at": "2026-11-27T12:59:56+00:00",
+  "sanitized": "仓库发布版已脱敏：仅保留 dev 记录且不携带 split 标注（封存 test 切片与 split 划分不随仓库发布）；本地全量 bench 由 tools/build_submission_bench.py 重建"
 }

@@ -66,7 +66,9 @@ class PromptRegistryTests(unittest.TestCase):
         pr.register("v2", "改后\n", parent="v1", activate=True, root=self.tmp)
         self.assertEqual(pr.load_manifest(self.tmp)["active"], "v2")
         pr.activate("v1", root=self.tmp,
-                    credential=pr.make_credential("v1", "rollback", "test", "回滚到 v1"))   # 回滚
+                    credential=pr.make_credential("v1", "rollback", "test", "回滚到 v1",
+                                                 verification={"condition": "回滚后下次回放不低于 v1 登记基线",
+                                                               "parent": "v1", "checkpoint": "next_run"}))   # 回滚
         self.assertEqual(pr.load(root=self.tmp)["version"], "v1")
 
 
