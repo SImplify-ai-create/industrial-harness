@@ -405,8 +405,12 @@ def _ask_validated(model_call, request, validate, max_tokens):
     """
     messages = [{"role": "user", "content": json.dumps(request, ensure_ascii=False, sort_keys=True)}]
     receipts = []
+    # CONTEST_OMIT_TEMPERATURE=1 时不传 temperature（走上游默认值）：平台网关曾把带 temperature=0 的
+    # 合法请求以上游 HTTP 400 拒绝（运行 8b2d6813，三线第 1 轮同时被拒）；官方文档允许 temperature=0，
+    # 此开关只为平台侧二分定位，不改变本地直连的确定性口径。
+    omit = bool(os.environ.get("CONTEST_OMIT_TEMPERATURE"))
     for attempt in (1, 2):
-        receipt = model_call(messages, max_tokens=max_tokens, temperature=0)
+        receipt = model_call(messages, max_tokens=max_tokens, **({} if omit else {"temperature": 0}))
         receipts.append(receipt)
         try:
             return receipts, validate(receipt.text)
