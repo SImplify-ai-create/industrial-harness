@@ -2,7 +2,7 @@
   "format": "harness.prompt-registry.v1",
   "channel": "submission",
   "line": "B",
-  "active": "v1",
+  "active": "v2-g4",
   "contract": "策略正文由注册表提供；plan/select 两段式的 JSON 字段、参数白名单和取舍语义由 contest_submission.py 固定并校验。",
   "versions": {
     "v1": {
@@ -590,6 +590,15 @@
           "distinct_parents": 11,
           "distinct_best": 6,
           "plan_token_ratio_vs_first": 1.019
+        },
+        "activation": {
+          "version": "v2-g4",
+          "source": "manual",
+          "approved_by": "user",
+          "approval": "用户批准：启用最优版本，同步到镜像和仓库源码（16 条 dev 上 v2-g4 11/16、收益 0.944，现用 v1 7/16、0.890）",
+          "reason": "B 线全量打分报告 state/prompt_evolution/submission_score-2026-11-28T004922_0000-B.json",
+          "at": "2026-11-28T01:08:43+00:00",
+          "frozen": false
         }
       },
       "chars": 694,
