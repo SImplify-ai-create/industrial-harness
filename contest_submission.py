@@ -422,7 +422,11 @@ def _ask_validated(model_call, request, validate, max_tokens):
         except ValueError as error:
             if attempt == 2:
                 raise
-            messages += [{"role": "assistant", "content": receipt.text},
+            # 网关兼容：OpenAI 兼容接口把 content 为空且无 tool_calls 的 assistant 消息发回会 400
+            # （message content is required）。模型退化回复空文本时给占位符，保持
+            # user/assistant/user 交替且 content 非空；非空回复仍原样回传供模型纠错。
+            reply = receipt.text if receipt.text and receipt.text.strip() else "(上一条回复为空)"
+            messages += [{"role": "assistant", "content": reply},
                          {"role": "user", "content": json.dumps(
                              {"invalid_reply_error": str(error), "instruction": request["instruction"],
                               "requirement": "上一条回复无法通过校验。只回复一个满足 instruction 的 JSON 对象，不要解释，不要 Markdown 代码块。"},

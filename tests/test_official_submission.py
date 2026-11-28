@@ -221,6 +221,30 @@ class OfficialSubmissionTests(unittest.TestCase):
         call, seen = fake(['{"select":"parent"}'])
         self.assertEqual(len(_ask_validated(call, request, select, 512)[0]), 1)
 
+    def test_empty_model_reply_never_sent_back_as_blank_assistant(self):
+        """网关兼容：模型退化回复空文本时，重问消息里不带 content 为空的 assistant 消息
+        （OpenAI 兼容接口对空 content 且无 tool_calls 的 assistant 消息直接 400）。"""
+        def fake(replies):
+            seen = []
+
+            def call(messages, max_tokens, temperature):
+                seen.append(messages)
+                return type("Receipt", (), {"text": replies[len(seen) - 1], "call_id": "c%d" % len(seen)})()
+            return call, seen
+
+        def select(text):
+            return _selection(text, ["parent"])
+
+        request = {"instruction": "只回复JSON", "phase": "select"}
+        for blank in ("", "   ", "\n"):
+            with self.subTest(reply=repr(blank)):
+                call, seen = fake([blank, '{"select":"parent"}'])
+                receipts, value = _ask_validated(call, request, select, 512)
+                self.assertEqual(value, "parent")
+                self.assertEqual([item["role"] for item in seen[1]], ["user", "assistant", "user"])
+                self.assertTrue(seen[1][1]["content"].strip())          # assistant content 非空
+                self.assertIn("(上一条回复为空)", seen[1][1]["content"])
+
     def test_submission_prompt_comes_from_verified_active_registry(self):
         # 三线各一份注册表：评测机给出 A/B/C 分类后，各线只读自己目录下的 active 提示词
         seen = set()
