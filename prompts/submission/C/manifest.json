@@ -2,7 +2,7 @@
   "format": "harness.prompt-registry.v1",
   "channel": "submission",
   "line": "C",
-  "active": "v2",
+  "active": "v5",
   "contract": "策略正文由注册表提供；plan/select 两段式的 JSON 字段、参数白名单和取舍语义由 contest_submission.py 固定并校验。",
   "versions": {
     "v1": {
@@ -1241,6 +1241,43 @@
       },
       "chars": 828,
       "token_estimate": 276
+    },
+    "v5": {
+      "file": "v5.md",
+      "sha256": "sha256:1ceee699d283242a7c573cb9bb3ea627d1ef011e44304b3df9421b867a1c3d3e",
+      "parent": "v2",
+      "created_at": "2026-11-29T01:36:30+00:00",
+      "changelog": "③ 同款清理：删除第 4 段末 reference_notes 引用句（代码层 plan 请求已撤该字段，此句解释一个不存在的字段；A v7 / B v4 删句已实测正收益）。其余正文逐字承 v2。",
+      "metrics": {
+        "origin": "manual",
+        "requested_by": "用户指示：立即验证执行",
+        "instruction": "C v2 残留引用句删除候选，与 active 对照",
+        "basis": "A/B 删句受控三层对照均递进正收益（A 0.9778->0.9855、B 142.07->75.39）；C 请求字段已撤，提示词句为无效解释",
+        "changed_scope": "仅删除第 4 段末 reference_notes 引用句；其余逐字承 v2",
+        "gate": {
+          "passed": null,
+          "note": "手工登记，未经本地进化门禁"
+        },
+        "verification": {
+          "status": "passed",
+          "condition": "下次 C 线假平台 v2 十轮（stage 轮换）hidden_total <= 54.343143；成立保持 active，不成立退回 v2",
+          "parent": "v2",
+          "checkpoint": "假平台 v2 十轮（outputs/fakeplat_v2/假平台实验台）",
+          "baseline": {
+            "hidden_rmse": 53.803143,
+            "records": 10,
+            "report": "outputs/fakeplat_v2/假平台实验台/outputs/result_C.json"
+          },
+          "checked_at": "2026-11-29T02:01:20+00:00",
+          "result": {
+            "hidden_rmse": 53.803143,
+            "report": "outputs/fakeplat_v2/假平台实验台/outputs/result_C.json",
+            "note": "与父 v2 轨迹逐轮一致（r1 采纳 48.149313 后全程保留父，终局 hidden 同为 53.803143）：删句对 C 线行为零影响，三线提示词口径统一，保持 active v5。"
+          }
+        }
+      },
+      "chars": 491,
+      "token_estimate": 164
     }
   },
   "kernel": {
