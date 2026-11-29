@@ -2,7 +2,7 @@
   "format": "harness.prompt-registry.v1",
   "channel": "submission",
   "line": "B",
-  "active": "v4",
+  "active": "v5",
   "contract": "策略正文由注册表提供；plan/select 两段式的 JSON 字段、参数白名单和取舍语义由 contest_submission.py 固定并校验。",
   "versions": {
     "v1": {
@@ -930,6 +930,43 @@
       },
       "chars": 941,
       "token_estimate": 314
+    },
+    "v5": {
+      "file": "v5.md",
+      "sha256": "sha256:ee44532aa7d628c2b37fb8922b031fbe4b588c570cb2f4fbfd46356d3d1a6e6f",
+      "parent": "v4",
+      "created_at": "2026-11-29T15:27:19+00:00",
+      "changelog": "1.12 判据下沉：判据段改写为「代码硬规则兜底」版，允许 skip 的唯一情形与代码校验一字面对齐；第 1 段预算句同步改为「同批最近一次排试验已无收益才 skip」；gold 段加「以 ledger_outcomes 实测修正优先级」。依据：正式评测复盘（B 线 10 轮 skip 6 次，1.8 无判据版同剧本爬到 hidden 165）。其余正文承 v4。",
+      "metrics": {
+        "origin": "manual",
+        "requested_by": "用户指示：改（正式评测 21.172 复盘后批准 1.12）",
+        "instruction": "1.12-B：判据从提示词软规则下沉为代码硬规则，提示词判据措辞与代码规则对齐",
+        "basis": "正式评测 B 线 10 轮 skip 6 次（r2-r4 三连弃权于 612、r6/r7、r9/r10），终局公开 522/hidden 208.86；1.8 无判据版同剧本每轮排试验爬到 hidden 165.65；事件循环体系（同款判据段）真实平台 B 剧本同构复现——判据「同批→可 skip」读法是 temperature=0 下的确定性后果",
+        "changed_scope": "第 5 段判据段重写为代码硬规则兜底版；第 1 段预算句措辞对齐；第 2 段加账本实测修正句；其余承父",
+        "gate": {
+          "passed": null,
+          "note": "手工登记，未经本地进化门禁"
+        },
+        "verification": {
+          "status": "passed",
+          "condition": "受控对照（同假平台/同剧本/同初始父/同 harness 树）：v5 hidden_total 89.236911 <= v4 同日重跑 102.718466（旧基线 75.39 不可复现，改以同日受控对照为准）",
+          "parent": "v4",
+          "checkpoint": "假平台 v2 十轮（outputs/fakeplat_v2/假平台实验台）",
+          "baseline": {
+            "hidden_rmse": 75.39,
+            "records": 10,
+            "report": "outputs/fakeplat_v2/假平台实验台/outputs/result_B.json"
+          },
+          "result": {
+            "v5_hidden_total": 89.236911,
+            "v4_same_day_hidden_total": 102.718466,
+            "report": "outputs/fakeplat_v2/假平台实验台/outputs/result_B_v5_89.24.json",
+            "evidence": "runs_mini round-02 ledger: forced_plan_rule=batch_still_improving（模型回 skip 被改判 train，端到端生效）"
+          }
+        }
+      },
+      "chars": 1030,
+      "token_estimate": 343
     }
   },
   "kernel": {

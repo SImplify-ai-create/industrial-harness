@@ -559,6 +559,29 @@ def _trial_worker(payload):
                           Path(work), train_path, validation_path, round_index)
 
 
+def _forced_skip_reason(plan, ledger_rows, key, fingerprint, degenerate):
+    """1.12 判据下沉：skip 的合法性由代码校验，不再赌模型服从提示词判据。
+
+    1.11 正式评测里提示词判据「同批数据再现（无收益才 skip）」被模型读成「同批→可 skip」——
+    B 线 10 轮 skip 6 次、公开 681 只爬到 522 即停（1.8 无判据版同剧本每轮排试验爬到 hidden
+    165），事件循环体系（同款判据段）在真实平台 B 剧本上同构复现——temperature=0 下的确定性
+    后果。允许 skip 的唯一条件：本轮数据此前出现过（同批），且同批最近一次排试验没有产出采纳
+    （=已证无收益）。返回 None 表示 skip 合法；返回原因字符串表示 skip 须改判 train：
+      new_data_must_train   新 stage 增量到达（指纹无历史）——必须排试验；
+      batch_still_improving 同批最近一次排试验仍有收益——照常续训。
+    degenerate（模型回复两次不合约的回退保险）不参与判定，保持原回退语义。
+    """
+    if plan["action"] != "skip" or degenerate is not None:
+        return None
+    batch_rows = [row for row in ledger_rows
+                  if row.get("stage") == LEDGER_STAGE and row.get("dataset_key") == key
+                  and (row.get("train_sha256"), row.get("validation_sha256")) == fingerprint]
+    last_batch_train = next((row for row in reversed(batch_rows) if row.get("action") == "train"), None)
+    if batch_rows and last_batch_train is not None and last_batch_train.get("adopted") is None:
+        return None
+    return "new_data_must_train" if not batch_rows else "batch_still_improving"
+
+
 def train(rnd):
     config = _profile(rnd.dataset_key)
     key = rnd.dataset_key
@@ -610,6 +633,12 @@ def train(rnd):
         plan_receipts, plan = failure.receipts, {"action": "skip", "select": "parent"}
         degenerate = failure.receipts[-1].text
     plan_receipt = plan_receipts[-1]
+    # 判据下沉（1.12 硬规则）：允许 skip 的唯一条件见 _forced_skip_reason docstring；不满足的 skip
+    # 一律改判 train，按本线默认配方排一组。模型回复退化（degenerate）的回退保险不受此规则影响。
+    fingerprint = (data_summary["train_sha256"], data_summary["validation_sha256"])
+    forced_reason = _forced_skip_reason(plan, ledger_rows, key, fingerprint, degenerate)
+    if forced_reason:
+        plan = {"action": "train", "trials": [dict(DEFAULTS[key])]}
     call_ids = [receipt.call_id for receipt in plan_receipts]
     trials, select_receipt = [], None
     choice = plan.get("select")
@@ -683,6 +712,7 @@ def train(rnd):
         "hidden_preserved": chosen is None or "hidden" not in chosen["config"],
         "seed_preserved": True,
         "decision_status": decision_status, "model_call_id": call_ids[0], "model_call_ids": call_ids,
+        "forced_plan_rule": forced_reason,
         "corrective_reasks": reasks,
         "agent_select": choice, **provenance,
         "parent_artifact_id": parent_id,
@@ -735,7 +765,7 @@ def train(rnd):
                   # 数据指纹随账本行落盘：下一轮 _plan_request 按它比对出 data_seen_rounds
                   # （漏写会使指纹永远失配、判据恒报"新数据"）。哈希原文不进提示词，view 投影已剔除。
                   "train_sha256": data_summary["train_sha256"], "validation_sha256": data_summary["validation_sha256"],
-                  "decision_status": decision_status, **provenance,
+                  "decision_status": decision_status, "forced_plan_rule": forced_reason, **provenance,
                   "model_call_id": call_ids[0], "model_call_ids": call_ids, "corrective_reasks": reasks,
                   "consecutive_degenerate_rounds": degenerate_streak}
     if degenerate is not None:

@@ -135,6 +135,36 @@ def _plan_request_for(key):
 
 
 class OfficialSubmissionTests(unittest.TestCase):
+    def test_forced_skip_reason_hard_rule(self):
+        """1.12 判据下沉：skip 合法性真值表（正式评测 B 线 r2-r4 三连弃权形态必须被拦）。"""
+        from contest_submission import _forced_skip_reason
+        fp = ("t", "v")
+
+        def row(action, adopted, f=fp, key="B"):
+            return {"stage": contest_submission.LEDGER_STAGE, "dataset_key": key,
+                    "train_sha256": f[0], "validation_sha256": f[1],
+                    "action": action, "adopted": adopted}
+
+        skip = {"action": "skip", "select": "parent"}
+        # 新 stage（指纹无历史）→ 必须排试验
+        self.assertEqual(_forced_skip_reason(skip, [], "B", fp, None), "new_data_must_train")
+        # 同批从未排过试验 → 必须排试验
+        self.assertEqual(_forced_skip_reason(skip, [row("skip", None)], "B", fp, None), "batch_still_improving")
+        # 同批最近一次排试验仍有采纳（正式评测 B 的 r2 形态：r1 采纳后 r2 skip）→ 强制续训
+        rows = [row("train", {"epochs": 4}), row("skip", None)]
+        self.assertEqual(_forced_skip_reason(skip, rows, "B", fp, None), "batch_still_improving")
+        # 同批最近一次排试验全弃（r8 形态）→ 下一轮允许 skip
+        rows = [row("train", {"epochs": 4}), row("skip", None), row("train", None)]
+        self.assertIsNone(_forced_skip_reason(skip, rows, "B", fp, None))
+        # 其他指纹/其他线的账本行不算同批
+        self.assertEqual(_forced_skip_reason(skip, [row("train", None, f=("x", "y"))], "B", fp, None),
+                         "new_data_must_train")
+        self.assertEqual(_forced_skip_reason(skip, [row("train", None, key="A")], "B", fp, None),
+                         "new_data_must_train")
+        # 模型退化回退与 train 计划不受规则影响
+        self.assertIsNone(_forced_skip_reason(skip, [], "B", fp, "空文本"))
+        self.assertIsNone(_forced_skip_reason({"action": "train", "trials": []}, [], "B", fp, None))
+
     def test_plan_and_selection_validate_format_and_ranges_without_fallback(self):
         for key in ("A", "B", "C"):
             plan = _plan(json.dumps(plan_reply(key)), key, small_parent(key), ["parent"])
